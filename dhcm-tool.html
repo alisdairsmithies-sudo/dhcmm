@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Health Capability Maturity Model</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap');
+
+:root {
+  --navy:       #003087;
+  --navy-mid:   #1a4a8a;
+  --navy-light: #e8eef8;
+  --teal:       #0d7a6e;
+  --teal-light: #e6f3f1;
+  --coral:      #c0422a;
+  --coral-light:#faede9;
+  --amber:      #b07a14;
+  --amber-light:#fdf3e3;
+  --slate:      #3b5068;
+  --slate-light:#edf1f5;
+  --green:      #2e6b3e;
+  --green-light:#eaf3ee;
+  --blue:       #185fa5;
+  --blue-light: #e6f0fa;
+  --pink:       #883060;
+  --pink-light: #f7eaf2;
+  --purple:     #4a3594;
+  --purple-light:#eeedfb;
+  --gray-100:   #f5f6f8;
+  --gray-200:   #e8eaee;
+  --gray-300:   #c8cdd6;
+  --gray-500:   #6b7280;
+  --gray-700:   #374151;
+  --gray-900:   #111827;
+  --white:      #ffffff;
+  --radius:     8px;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:  0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg:  0 8px 24px rgba(0,0,0,0.12);
+  --font-head:  'DM Serif Display', Georgia, serif;
+  --font-body:  'DM Sans', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: var(--font-body);
+  background: var(--gray-100);
+  color: var(--gray-900);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--navy);
+  color: var(--white);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+}
+.header-brand { display: flex; align-items: center; gap: 0.75rem; }
+.header-logo {
+  width: 32px; height: 32px;
+  background: var(--white);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.header-logo svg { width: 20px; height: 20px; }
+.header-title { font-family: var(--font-head); font-size: 1.1rem; letter-spacing: -0.01em; }
+.header-title span { font-style: italic; opacity: 0.75; font-size: 0.85rem; margin-left: 0.4rem; }
+.header-actions { display: flex; align-items: center; gap: 0.75rem; }
+.header-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.header-btn:hover { background: rgba(255,255,255,0.22); }
+.header-btn.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.header-btn.primary:hover { background: #0a6358; }
+
+/* ── LAYOUT ── */
+.app-body { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 58px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 280px;
+  min-width: 280px;
+  background: var(--white);
+  border-right: 1px solid var(--gray-200);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-top {
+  padding: 1rem;
+  border-bottom: 1px solid var(--gray-200);
+  position: sticky;
+  top: 0;
+  background: var(--white);
+  z-index: 10;
+}
+.org-filter label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gray-500);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.org-filter select {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  background: var(--gray-100);
+  color: var(--gray-900);
+  cursor: pointer;
+}
+.nav-section { padding: 0.5rem 0; }
+.nav-domain {
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nav-domain:hover { background: var(--gray-100); }
+.nav-domain.active { background: var(--navy-light); border-left-color: var(--navy); }
+.nav-domain-num {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  min-width: 1.4rem;
+}
+.nav-domain-name { font-size: 0.82rem; font-weight: 500; line-height: 1.3; }
+.nav-domain-pip {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.nav-process {
+  padding: 0.4rem 1rem 0.4rem 2.8rem;
+  cursor: pointer;
+  transition: background 0.12s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nav-process:hover { background: var(--gray-100); }
+.nav-process.active { background: var(--navy-light); }
+.nav-process-num { font-size: 0.7rem; color: var(--gray-500); min-width: 2rem; }
+.nav-process-name { font-size: 0.78rem; color: var(--gray-700); line-height: 1.3; }
+.nav-score-pill {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.1rem 0.4rem;
+  border-radius: 20px;
+  background: var(--gray-200);
+  color: var(--gray-500);
+}
+.nav-score-pill.scored { background: var(--teal-light); color: var(--teal); }
+
+.sidebar-progress {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--gray-200);
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  background: var(--white);
+}
+.progress-label {
+  font-size: 0.72rem;
+  color: var(--gray-500);
+  margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+}
+.progress-bar-outer {
+  background: var(--gray-200);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: var(--teal);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ── OVERVIEW PANEL ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+}
+.stat-card-value {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  color: var(--navy);
+  line-height: 1;
+}
+.stat-card-label {
+  font-size: 0.78rem;
+  color: var(--gray-500);
+  margin-top: 0.3rem;
+}
+.radar-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+  grid-column: 1 / -1;
+}
+.radar-card h3 {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  color: var(--gray-700);
+  margin-bottom: 1rem;
+}
+.radar-wrap { max-width: 480px; margin: 0 auto; }
+
+/* ── PROCESS PANEL ── */
+.process-header {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+}
+.process-breadcrumb {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  margin-bottom: 0.5rem;
+}
+.process-breadcrumb span { color: var(--navy); font-weight: 500; cursor: pointer; }
+.process-breadcrumb span:hover { text-decoration: underline; }
+.process-title {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  color: var(--navy);
+  margin-bottom: 0.35rem;
+}
+.process-meta {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.process-scope-note {
+  background: var(--amber-light);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--gray-700);
+  margin-top: 0.75rem;
+}
+
+.dimension-block {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.dimension-header {
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--gray-100);
+}
+.dimension-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+}
+.dimension-score {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+.practice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--gray-200);
+  transition: background 0.12s;
+}
+.practice-row:last-child { border-bottom: none; }
+.practice-row:hover { background: var(--gray-100); }
+.practice-num {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gray-500);
+  min-width: 2.2rem;
+  padding-top: 0.15rem;
+}
+.practice-text {
+  flex: 1;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--gray-700);
+}
+.practice-rating {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  align-items: flex-start;
+  padding-top: 0.1rem;
+}
+.rating-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--gray-500);
+  position: relative;
+}
+.rating-btn:hover { border-color: var(--navy); color: var(--navy); transform: scale(1.1); }
+.rating-btn.active-0 { background: #fef2f2; border-color: #ef4444; color: #ef4444; }
+.rating-btn.active-1 { background: #fff7ed; border-color: #f97316; color: #f97316; }
+.rating-btn.active-2 { background: #fefce8; border-color: #eab308; color: #92710a; }
+.rating-btn.active-3 { background: #f0fdf4; border-color: #22c55e; color: #16a34a; }
+.rating-tooltip {
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gray-900);
+  color: var(--white);
+  font-size: 0.65rem;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.rating-btn:hover .rating-tooltip { opacity: 1; }
+
+/* ── AI GUIDANCE ── */
+.guidance-panel {
+  background: var(--navy-light);
+  border: 1px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: none;
+}
+.guidance-panel.visible { display: block; }
+.guidance-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 0.6rem;
+}
+.guidance-text {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--gray-700);
+}
+.guidance-loading {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--gray-500);
+}
+.dot-pulse span {
+  display: inline-block;
+  width: 5px; height: 5px;
+  background: var(--navy);
+  border-radius: 50%;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+.dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.2} 40%{opacity:1} }
+
+/* ── DOMAIN OVERVIEW PAGE ── */
+.domain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+.domain-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+  padding: 1.1rem 1.25rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 4px solid transparent;
+}
+.domain-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.domain-card-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+.domain-card-num {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+.domain-card-title { font-weight: 600; font-size: 0.9rem; }
+.domain-card-processes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.domain-card-process {
+  font-size: 0.78rem;
+  color: var(--gray-500);
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.domain-card-process::before {
+  content: '';
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gray-300);
+  flex-shrink: 0;
+}
+.domain-progress {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.domain-progress-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--gray-200);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.domain-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+.domain-progress-pct { font-size: 0.72rem; color: var(--gray-500); font-weight: 600; }
+
+/* ── MODALS ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--white);
+  border-radius: 12px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(10px);
+  transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title {
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  color: var(--navy);
+  margin-bottom: 0.25rem;
+}
+.modal-sub { font-size: 0.82rem; color: var(--gray-500); margin-bottom: 1.25rem; }
+.modal-close {
+  float: right;
+  background: none;
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  color: var(--gray-500);
+  padding: 0.1rem 0.4rem;
+  margin: -0.5rem -0.5rem 0 0;
+}
+.modal-close:hover { color: var(--gray-900); }
+
+/* Export table */
+.export-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.export-table th {
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 500;
+}
+.export-table td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--gray-200);
+  vertical-align: top;
+}
+.export-table tr:nth-child(even) td { background: var(--gray-100); }
+.export-btn {
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+.export-btn:hover { background: var(--navy-mid); }
+
+/* Dimension colour map */
+.dim-delivery   { background: #e6f3f1; color: #0d7a6e; }
+.dim-planning   { background: #edf1f5; color: #3b5068; }
+.dim-definition { background: #eeedfb; color: #4a3594; }
+.dim-management { background: #fdf3e3; color: #b07a14; }
+.dim-optimisation { background: #eaf3ee; color: #2e6b3e; }
+
+/* Domain colour map */
+.d1 { --dc: var(--teal);   --dl: var(--teal-light); }
+.d2 { --dc: var(--coral);  --dl: var(--coral-light); }
+.d3 { --dc: var(--purple); --dl: var(--purple-light); }
+.d4 { --dc: var(--pink);   --dl: var(--pink-light); }
+.d5 { --dc: var(--amber);  --dl: var(--amber-light); }
+.d6 { --dc: var(--blue);   --dl: var(--blue-light); }
+.d7 { --dc: var(--slate);  --dl: var(--slate-light); }
+.d8 { --dc: var(--green);  --dl: var(--green-light); }
+
+.domain-card { border-left-color: var(--dc); }
+.nav-domain-pip { background: var(--dc); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { width: 240px; min-width: 240px; }
+  .overview-grid { grid-template-columns: 1fr; }
+  .domain-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-brand">
+    <div class="header-logo">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="16" height="16" rx="3" fill="#003087"/>
+        <path d="M10 5v10M5 10h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="header-title">DHCM <span>v2.0 · Digital Health Capability Maturity Model</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="header-btn" onclick="showOverview()">Overview</button>
+    <button class="header-btn" onclick="openExport()">Export report</button>
+    <button class="header-btn primary" onclick="resetAll()">Reset</button>
+  </div>
+</header>
+
+<div class="app-body">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="org-filter">
+      <label>Organisation type</label>
+      <select id="orgFilter" onchange="applyOrgFilter()">
+        <option value="all">All organisation types</option>
+        <option value="acute">Acute trust</option>
+        <option value="ambulance">Ambulance trust</option>
+        <option value="community">Community trust</option>
+        <option value="mental">Mental health trust</option>
+        <option value="ics">ICS / ICB</option>
+        <option value="primary">Primary care / PCN</option>
+      </select>
+    </div>
+  </div>
+  <div class="nav-section" id="navTree"></div>
+  <div class="sidebar-progress">
+    <div class="progress-label">
+      <span>Assessment progress</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+  <!-- populated by JS -->
+</main>
+
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeExport()">&times;</button>
+    <div class="modal-title">Assessment report</div>
+    <div class="modal-sub" id="exportMeta"></div>
+    <div id="exportContent"></div>
+    <button class="export-btn" onclick="printReport()">Print / save as PDF</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// MODEL DATA
+// ═══════════════════════════════════════════════════════════════
+
+const RATINGS = [
+  { label: 'NA', title: 'Not adequate',      short: 'N' },
+  { label: 'PA', title: 'Partially adequate', short: 'P' },
+  { label: 'LA', title: 'Largely adequate',   short: 'L' },
+  { label: 'FA', title: 'Fully adequate',     short: 'F' },
+];
+
+const DIMENSIONS = [
+  { id: 'delivery',     label: 'Delivery',     count: 6 },
+  { id: 'planning',     label: 'Planning',     count: 6 },
+  { id: 'definition',   label: 'Definition',   count: 4 },
+  { id: 'management',   label: 'Management',   count: 4 },
+  { id: 'optimisation', label: 'Optimisation', count: 3 },
+];
+
+const DOMAINS = [
+  {
+    id: 'd1', num: '1', label: 'Clinical information systems',
+    orgTypes: ['all','acute','community','mental','ics'],
+    processes: [
+      { num: '1.1', label: 'Core clinical records', scope: 'EHR, CPOE, e-prescribing',
+        scopeNote: 'Applies to all provider types delivering direct patient care.',
+        practices: {
+          delivery: [
+            'EHR platform is operationally deployed and actively used for clinical documentation across all care settings and patient groups',
+            'Computerised provider order entry is used by clinicians for ordering tests, procedures, and referrals at the point of decision-making',
+            'Electronic prescribing and medicines administration operates across inpatient and outpatient settings with pharmacy verification integrated',
+            'Patient records are accessible electronically at the point of care 24/7 including mobile and community settings',
+            'Clinical correspondence and discharge documentation is generated electronically from structured EHR data',
+            'Medication reconciliation operates electronically at all care transitions including admission, transfer, and discharge',
+          ],
+          planning: [
+            'A multi-year EHR strategy articulates platform vision, capability development roadmap, and alignment to ICS interoperability requirements',
+            'Resource allocation for clinical records systems (capital, revenue, workforce) is defined and secured across the planning horizon',
+            'Clinical engagement strategy ensures documentation workflows meet professional standards and reduce administrative burden',
+            'CPOE and e-prescribing enhancement roadmaps address clinical safety priorities, order set development, and decision support integration',
+            'A digital clinical records programme is governed with defined milestones, risk management, and benefits realisation targets',
+            'Workforce and training plans ensure all clinical staff groups are equipped to use clinical records systems safely and effectively',
+          ],
+          definition: [
+            'Documented policies define standards for clinical documentation, record completeness, and data entry quality across all professional groups',
+            'Order sets and care bundles are defined, clinically validated, and maintained to support standardised protocol-based practice',
+            'Medicines management procedures define prescribing, verification, administration, and reconciliation standards across all care transitions',
+            'Clinical system configuration standards ensure consistent terminology, coding, and structured data capture across all clinical areas',
+          ],
+          management: [
+            'Clinical records system performance is monitored against defined availability, response time, and uptime targets',
+            'Documentation quality metrics track completeness, timeliness, and structured data capture rates across professional groups and settings',
+            'CPOE and e-prescribing safety metrics monitor alert override rates, duplicate orders, and high-risk prescribing patterns',
+            'Clinical audit programmes evaluate record quality, documentation standards compliance, and the impact of digital records on care delivery',
+          ],
+          optimisation: [
+            'AI-assisted clinical documentation reduces manual entry burden and improves structured data capture from clinical narratives',
+            'Continuous review of alert logic and order set performance reduces fatigue and improves clinical decision support effectiveness',
+            'Innovation in clinical records (ambient documentation, voice recognition, predictive templating) is evaluated and adopted where evidence supports',
+          ],
+        }
+      },
+      { num: '1.2', label: 'Diagnostic systems', scope: 'LIMS, PACS, results management',
+        scopeNote: 'Applies to acute trusts and providers with diagnostic services.',
+        practices: {
+          delivery: [
+            'Laboratory information management systems are deployed across all pathology disciplines with specimen tracking and result authorisation operational',
+            'Diagnostic imaging systems (PACS, RIS, VNA) are deployed across all imaging modalities with electronic reporting and image distribution',
+            'Results from laboratory, imaging, and physiology systems are delivered electronically to the EHR with critical value flagging and acknowledgement tracking',
+            'Point-of-care testing, cardiology imaging, and endoscopy systems are integrated with enterprise diagnostic platforms',
+            'Patients can access their diagnostic results electronically with appropriate clinical context through the patient portal',
+            'Prior imaging comparison and longitudinal result trending are available within clinical and reporting workflows',
+          ],
+          planning: [
+            'Diagnostic systems strategy articulates an enterprise imaging and laboratory vision with replacement roadmaps addressing technical currency and interoperability',
+            'Results management strategy prioritises clinical safety failsafes, critical result notification protocols, and prevention of missed diagnoses',
+            'Analyser integration and PACS/VNA planning maximises automation, reduces manual transcription, and supports multi-specialty image consolidation',
+            'Resource allocation for diagnostic systems (capital, maintenance, workforce) is defined and secured across the planning horizon',
+            'Diagnostic systems roadmaps are aligned to ICS interoperability requirements and cross-organisational results sharing objectives',
+            'AI integration planning addresses imaging AI procurement, validation, regulatory approval, and radiologist workflow integration',
+          ],
+          definition: [
+            'Critical and abnormal results notification protocols define thresholds, escalation pathways, and acknowledgement requirements',
+            'Imaging reporting standards define turnaround time targets, report structure, and clinician communication requirements by modality',
+            'Quality control and quality assurance procedures operate continuously across laboratory and imaging services with defined performance standards',
+            'Data retention, archiving, and image sharing policies comply with regulatory requirements across all diagnostic systems',
+          ],
+          management: [
+            'Laboratory turnaround times are monitored against defined targets by discipline, test type, and clinical priority',
+            'Critical result acknowledgement rates and time-to-acknowledgement are tracked and reported to clinical governance',
+            'Diagnostic system availability and recovery times are monitored against service level agreements',
+            'Diagnostic stewardship metrics monitor test utilisation, inappropriate ordering rates, and the clinical impact of results management',
+          ],
+          optimisation: [
+            'AI-assisted image analysis supports radiologists in detecting abnormalities and prioritising worklists',
+            'Machine learning models identify patterns in laboratory results to support earlier diagnosis and reduce diagnostic delay',
+            'Innovation in diagnostic AI (pathology analysis, automated reporting, genomic interpretation) is systematically evaluated and adopted where evidence supports',
+          ],
+        }
+      },
+      { num: '1.3', label: 'Clinical decision support', scope: 'CDSS, early warning, safety reporting',
+        scopeNote: 'Applies to all inpatient and acute care providers.',
+        practices: {
+          delivery: [
+            'Clinical decision support is embedded within EHR and clinical workflows providing evidence-based guidance at the point of care across multiple domains',
+            'Drug safety alerts (drug-drug interactions, allergy checking, dose range) operate in real-time at the point of prescribing',
+            'Early warning scoring (NEWS2, PEWS, MEOWS) is calculated automatically from vital signs with automated escalation alerts to clinical responders',
+            'Sepsis screening, acute kidney injury detection, and deterioration alerts operate with defined escalation pathways and 24/7 monitoring capability',
+            'Electronic incident reporting is accessible to all staff with digital workflows for investigation, action tracking, and learning dissemination',
+            'Risk calculators, diagnostic support tools, and treatment pathway guidance are embedded in clinical documentation and care planning',
+          ],
+          planning: [
+            'CDSS strategy is documented with clinical priorities, evidence-based content sources, alert management approach, and governance for ongoing maintenance',
+            'Early warning system implementation is planned with clinical governance framework, rapid response team capacity, and technology infrastructure',
+            'Safety culture development is planned with psychological safety frameworks, duty of candour tracking, and quality improvement integration',
+            'Alert content development and review involves clinical engagement and is regularly updated against emerging evidence and local outcome data',
+            'Clinical decision support roadmap sequences capability development by patient safety priority and demonstrable clinical impact',
+            'AI integration into CDSS and early warning is planned with procurement governance, clinical validation, and regulatory compliance requirements',
+          ],
+          definition: [
+            'Alert design standards define clinical thresholds, escalation requirements, and override documentation for all decision support content',
+            'Early warning response protocols define escalation pathways, response timeframes, and clinical accountability for deteriorating patients',
+            'Incident reporting categories, severity classifications, and investigation procedures are documented and consistently applied',
+            'Safety learning processes define how incidents and near-misses are reviewed, actioned, and disseminated across the organisation',
+          ],
+          management: [
+            'Alert override rates, alert fatigue indicators, and clinical response times are monitored with regular review of alert appropriateness',
+            'Early warning score compliance, escalation response times, and deterioration outcomes are tracked and reported to clinical governance',
+            'Incident reporting rates, investigation timeliness, and action completion are monitored and benchmarked against national standards',
+            'CDSS impact on clinical outcomes (prescribing errors, sepsis mortality, preventable deterioration) is evaluated through audit and outcome data',
+          ],
+          optimisation: [
+            'AI improves CDSS specificity by reducing false positives, personalising alerts to patient context, and learning from override behaviour',
+            'Predictive deterioration models supplement early warning scores with patient-specific longitudinal risk factors',
+            'Cross-organisational safety learning is enabled through federated data sharing, benchmarked improvement, and shared exemplar practice',
+          ],
+        }
+      },
+      { num: '1.4', label: 'Medicines management', scope: 'EPMA, pharmacy, reconciliation',
+        scopeNote: 'Applies to all providers involved in prescribing and medicines administration.',
+        practices: {
+          delivery: [
+            'Electronic prescribing is deployed across all clinical areas with pharmacy verification, barcode administration checking, and controlled drug safeguards operational',
+            'Medication reconciliation operates electronically at all care transitions with access to GP and community pharmacy records',
+            'Electronic Prescription Service integration enables community pharmacy dispensing from primary care and discharge prescriptions',
+            'High-risk medication protocols and allergy checking are embedded in prescribing and administration workflows with enhanced safeguards',
+            'Clinical pharmacist review is integrated into electronic medication management workflows across inpatient and outpatient settings',
+            'Inpatient medication administration is verified by barcode scanning with real-time safety checks at the bedside',
+          ],
+          planning: [
+            'Medicines management digital strategy articulates vision across prescribing, verification, administration, and reconciliation with a phased deployment roadmap',
+            'Clinical and pharmacy engagement ensures electronic medicines management workflows support safe practice and meet professional standards',
+            'Integration roadmap with GP systems, community pharmacy, and EPS addresses cross-setting medicines information continuity',
+            'Resource allocation for EPMA and e-prescribing (capital, pharmacy workforce, training) is defined and secured',
+            'Medicines safety priorities (high-risk drugs, reconciliation failures, administration errors) drive the capability development programme',
+            'Pharmacogenomics integration is planned within the precision medicine roadmap with clinical validation and workflow design',
+          ],
+          definition: [
+            'Prescribing standards define formulary compliance, high-risk drug protocols, and structured prescribing requirements by clinical area',
+            'Medicines reconciliation standards define sources to be checked, documentation requirements, and accountability at each care transition',
+            'Barcode administration checking procedures define scanning requirements, override documentation, and exception handling',
+            'Medication safety incident reporting procedures define categories, investigation requirements, and MHRA reporting obligations',
+          ],
+          management: [
+            'Prescribing error rates, near-miss incidents, and high-risk drug safety metrics are monitored and reported to medicines safety governance',
+            'Medication reconciliation completion rates and discrepancy identification are tracked across all care transition points',
+            'Alert override rates for drug safety checks are monitored with clinical review of patterns indicating alert fatigue',
+            'Pharmacy workload, verification turnaround times, and clinical pharmacist intervention rates are monitored to optimise workforce deployment',
+          ],
+          optimisation: [
+            'AI-assisted prescribing support personalises dosing recommendations based on patient-specific factors including renal function, weight, and genomic profile',
+            'Predictive analytics identify patients at high risk of medication-related harm for proactive pharmacist review',
+            'Continuous improvement programmes use medicines safety outcome data to refine protocols and reduce preventable harm',
+          ],
+        }
+      },
+      { num: '1.5', label: 'Genomics and precision medicine', scope: 'GLIMS, sequencing, GMS integration',
+        scopeNote: 'Primarily relevant to acute trusts, tertiary centres, and Genomic Laboratory Hubs.',
+        practices: {
+          delivery: [
+            'Genomic laboratory information management operates across constitutional, cancer, and pharmacogenomics testing pathways with variant annotation and clinical reporting',
+            'NHS Genomic Medicine Service integration is operational with whole genome sequencing, targeted panels, and bioinformatics pipeline access',
+            'Genomic test ordering is integrated with clinical systems including consent workflows, family cascade management, and results delivery to clinicians',
+            'Cancer genomics profiling supports precision oncology treatment selection and pharmacogenomic testing informs medication decisions',
+            'Genetic counselling services are digitally supported with pre-test and post-test patient engagement and incidental findings management',
+            'Whole exome sequencing and point-of-care pharmacogenomics testing are available where clinically indicated',
+          ],
+          planning: [
+            'Genomic medicine strategy articulates vision across constitutional, cancer, and pharmacogenomics with NHS GMS integration planned and resourced',
+            'Genomic test menu expansion is planned against emerging evidence, clinical indications, and equity of access priorities',
+            'Bioinformatics and genomic data infrastructure investment is planned to support variant interpretation, data storage, and research reuse',
+            'Workforce development plan addresses clinical genetics, genetic counselling, and genomic literacy across clinical teams',
+            'Mainstreaming genomics into routine clinical pathways is planned with specialty-by-specialty integration roadmaps and clinical engagement',
+            'Equity-focused access planning addresses Core20PLUS5 priorities and geographic variation in genomic test uptake',
+          ],
+          definition: [
+            'Genomic test ordering standards define clinical indications, consent requirements, and variant classification and reporting procedures',
+            'Incidental and secondary findings management protocols define classification, disclosure, and patient communication standards',
+            'Data governance framework addresses genomic data sharing, consent, research reuse, and compliance with national data standards',
+            'Family cascade screening protocols define trigger criteria, communication standards, and coordination with clinical genetics services',
+          ],
+          management: [
+            'Genomic test turnaround times are monitored against NHS GMS service standards by test type and clinical urgency',
+            'Variant interpretation quality and inter-laboratory concordance are monitored through external quality assurance programmes',
+            'Equity of access to genomic testing is monitored by ethnicity, deprivation, and geography with targeted improvement where disparities exist',
+            'Clinical impact of genomic testing on treatment decisions and patient outcomes is evaluated through audit and outcome data',
+          ],
+          optimisation: [
+            'AI-assisted variant interpretation improves classification accuracy, reduces reporting time, and identifies clinically actionable findings',
+            'Genomic data is integrated with electronic health records and population health platforms to enable precision medicine at scale',
+            'Polygenic risk scores are incorporated into preventive care pathways to enable earlier intervention for high-risk individuals',
+          ],
+        }
+      },
+      { num: '1.6', label: 'Workflow automation', scope: 'Documentation, generative AI tools, efficiency',
+        scopeNote: 'Applies to all provider types. Generative AI tools are assessed at all maturity levels within this process area.',
+        practices: {
+          delivery: [
+            'Auto-population of clinical documentation from structured data, voice recognition, and smart templates reduce manual entry across clinical workflows',
+            'Generative AI tools support ambient documentation, clinical summarisation, and correspondence drafting in active clinical use',
+            'Automated discharge summary generation, clinical correspondence, and task management coordinate care activities across multidisciplinary teams',
+            'Automated scheduling, appointment optimisation, and capacity management tools are operationally deployed and actively used',
+            'Prescription re-authorisation, order set automation, and care pathway automation reduce repetitive clinical administrative burden',
+            'Automated clinical coding suggestions are operationally used with clinician review, improving documentation completeness and coding accuracy',
+          ],
+          planning: [
+            'Workflow automation strategy identifies high-impact opportunities for efficiency gain across clinical and administrative processes with a sequenced roadmap',
+            'Generative AI deployment is governed with clinical safety assessment, staff training, output quality monitoring, and patient communication standards',
+            'Clinical process mapping identifies bottlenecks, automation opportunities, and human factors implications of workflow change',
+            'Technology roadmap sequences automation initiatives by clinical priority, feasibility, and workforce sustainability impact',
+            'Resource allocation for workflow automation is defined and secured with benefits realisation targets and workforce impact assessment',
+            'Agentic AI adoption is planned within a defined governance framework addressing autonomy boundaries, clinical oversight, and liability',
+          ],
+          definition: [
+            'Automation governance standards define human oversight requirements, exception handling, and accountability for automated clinical outputs',
+            'Generative AI use policies define acceptable clinical use cases, output review requirements, and patient disclosure obligations',
+            'Clinical documentation standards define quality, completeness, and structure expected from automated and AI-assisted tools',
+            'Data quality standards ensure structured inputs to automated tools are accurate, complete, and fit for purpose',
+          ],
+          management: [
+            'Clinical time saved through automation is measured and reported against workforce sustainability and efficiency targets',
+            'Generative AI output quality is monitored through clinical audit, error tracking, and staff feedback with regular review of safety signals',
+            'Automation system availability, error rates, and exception handling are monitored against defined service levels',
+            'Staff satisfaction and digital workload burden are monitored to identify unintended consequences of automation',
+          ],
+          optimisation: [
+            'Large language model capabilities are systematically evaluated and selectively adopted to extend automation into complex clinical documentation tasks',
+            'Feedback loops from clinical staff and outcome data continuously refine automation rules, templates, and AI model prompts',
+            'Innovation in agentic AI is evaluated within governance frameworks, with adoption where evidence of safety and effectiveness is established',
+          ],
+        }
+      },
+    ]
+  },
+  {
+    id: 'd2', num: '2', label: 'Urgent and emergency care digital systems',
+    orgTypes: ['all','acute','ambulance','ics'],
+    processes: [
+      { num: '2.1', label: 'Pre-hospital and ambulance digital systems', scope: 'CAD, EPR, fleet management, pre-alert',
+        scopeNote: 'Primarily assessed at ambulance trust level. ICS assessment focuses on integration with ED and UEC coordination systems.',
+        practices: {
+          delivery: [
+            'Computer Aided Dispatch system is operationally deployed and actively used to receive, prioritise, allocate, and track emergency calls and crew responses in real time',
+            'Electronic Patient Record is used by ambulance clinicians to document clinical assessments, interventions, and patient history at scene and in transit',
+            'Dynamic deployment and real-time fleet management tools optimise crew positioning, vehicle availability, and response time performance continuously',
+            'Digital pre-alert capability transmits structured patient information to receiving EDs ahead of ambulance arrival with ATMIST-format handover data',
+            'Hear and Treat and See and Treat digital pathways enable ambulance clinicians to refer patients directly to alternative care settings without conveyance',
+            'Mobile connectivity and offline capability ensure clinical documentation and CAD integration function reliably across all geographic areas including rural and low-signal environments',
+          ],
+          planning: [
+            'Ambulance digital strategy articulates vision for CAD modernisation, EPR development, mobile connectivity, and integration with wider UEC and ICS digital infrastructure',
+            'CAD replacement or enhancement roadmap addresses technical currency, interoperability with other emergency services, and national programme alignment',
+            'EPR development roadmap sequences capability enhancement including clinical decision support, medicines management, and cross-setting data sharing',
+            'Connectivity infrastructure planning addresses mobile network coverage, device resilience, and offline capability across the operational geography',
+            'Resource allocation for ambulance digital systems (capital, revenue, frontline device estate, connectivity) is defined and secured across the planning horizon',
+            'Integration planning with ED systems, shared care records, and NHS 111 addresses pre-alert interoperability, data sharing standards, and handover quality',
+          ],
+          definition: [
+            'CAD operational procedures define call categorisation, dispatch prioritisation, escalation pathways, and major incident activation protocols',
+            'EPR documentation standards define clinical assessment requirements, medicines administration recording, and handover documentation for all call types',
+            'Hear and Treat and See and Treat clinical pathways define scope of practice, referral criteria, and documentation requirements for non-conveyance decisions',
+            'Pre-alert standards define content requirements, transmission timeframes, and receiving ED notification procedures for time-critical presentations',
+          ],
+          management: [
+            'Response time performance is monitored in real time against Category 1–4 standards with dynamic redeployment to address emerging demand',
+            'EPR completion rates, documentation quality, and clinical data accuracy are monitored across all call types and crew groups',
+            'Pre-alert transmission rates, content completeness, and ED acknowledgement times are tracked and reported to clinical governance',
+            'Hear and Treat and See and Treat outcomes are monitored including re-contact rates, conveyance rates, and patient safety signals',
+          ],
+          optimisation: [
+            'AI-assisted demand forecasting and dynamic deployment optimise crew positioning and reduce response times across the operational geography',
+            'Predictive risk stratification in CAD identifies high-acuity calls requiring enhanced response and supports differential dispatch decisions',
+            'Ambulance EPR data is integrated with population health platforms and shared care records to support continuity of care and system-level insight',
+          ],
+        }
+      },
+      { num: '2.2', label: 'Emergency department digital systems', scope: 'EDIS, triage, patient tracking, handover',
+        scopeNote: 'Primarily assessed at acute trusts with Type 1, 2, or 3 emergency departments.',
+        practices: {
+          delivery: [
+            'Emergency Department Information System is operationally deployed and actively used to manage patient registration, triage, streaming, tracking, and disposition across all ED areas',
+            'Digital triage and streaming tools assign clinical priority, direct patients to appropriate care areas, and support senior clinician streaming decisions at the front door',
+            'Real-time patient tracking provides visibility of all patients in the department including location, waiting time, clinical status, and time-to-key-intervention',
+            'EDIS integrates with inpatient EHR, diagnostic systems, and shared care records to provide clinicians with complete patient information at the point of emergency assessment',
+            'Pre-alert reception and handover management is digitally supported with structured ATMIST data received from ambulance services and handover time tracking operational',
+            'Major incident management systems support digital command, control, and communication during declared major incidents and surge events',
+          ],
+          planning: [
+            'ED digital strategy articulates vision for EDIS capability, integration with ambulance and inpatient systems, and alignment to UEC transformation priorities',
+            'EDIS replacement or enhancement roadmap addresses technical currency, clinical functionality, and interoperability with ambulance EPR and shared care records',
+            'Capacity and demand management planning addresses real-time escalation tools, breach monitoring, and digital support for surge and diversion decisions',
+            'Integration roadmap with ambulance pre-alert systems, inpatient bed management, and ICS UEC coordination platforms is planned and resourced',
+            'Clinical engagement ensures EDIS workflows reflect emergency medicine and nursing practice and support safe, efficient patient flow',
+            'Resource allocation for ED digital systems (capital, maintenance, clinical informatics support) is defined and secured with benefits realisation targets',
+          ],
+          definition: [
+            'Triage and streaming standards define clinical criteria, documentation requirements, and escalation pathways for all ED patient presentations',
+            'Pre-alert reception and ambulance handover procedures define content standards, acknowledgement requirements, and handover time documentation',
+            'Major incident digital procedures define system activation, command structure, patient tracking, and communication protocols',
+            'EDIS data standards define mandatory fields, coding requirements, and data quality expectations for national reporting and local governance',
+          ],
+          management: [
+            'Four-hour standard performance, time-to-triage, and time-to-treatment metrics are monitored in real time with escalation triggers and board-level visibility',
+            'Ambulance handover times are monitored continuously with real-time alerts for breaches and regular reporting to clinical governance and system partners',
+            'EDIS data quality, completeness, and national submission accuracy are monitored with improvement actions where standards are not met',
+            'Patient safety incidents related to ED digital systems are tracked and reviewed including information gaps at handover and missed diagnoses',
+          ],
+          optimisation: [
+            'AI-assisted triage support improves acuity assignment accuracy and identifies high-risk presentations requiring immediate senior review',
+            'Predictive demand modelling forecasts ED attendance, admission rates, and breach risk to enable proactive staffing and capacity decisions',
+            'EDIS data is integrated with population health platforms and shared care records to support frequent attender identification and proactive care planning',
+          ],
+        }
+      },
+      { num: '2.3', label: 'Urgent and emergency care system coordination', scope: '111, surge management, DoS, mental health crisis',
+        scopeNote: 'Primarily an ICS-level capability assessed across NHS 111, ambulance, ED, UTCs, SDEC, and mental health crisis services.',
+        practices: {
+          delivery: [
+            'A real-time UEC coordination platform provides system-wide visibility of demand, capacity, and patient flow across all urgent and emergency care settings',
+            'NHS 111 digital integration enables direct booking into urgent treatment centres, same-day emergency care, and GP urgent slots with real-time availability',
+            'System-wide escalation and surge management tools support mutual aid decisions, diversion management, and coordinated response to demand peaks',
+            'Mental health crisis digital pathways are integrated into UEC coordination with real-time visibility of crisis service capacity and direct referral capability',
+            'UEC system dashboard provides ICS leadership and regional teams with real-time and predictive visibility of system pressure, handover delays, and breach risk',
+            'Directory of Services is maintained in real time across all UEC settings enabling accurate signposting from NHS 111, ambulance, and ED to alternative care pathways',
+          ],
+          planning: [
+            'ICS UEC digital strategy articulates vision for system-wide coordination capability, interoperability across provider types, and alignment to national UEC transformation programmes',
+            'UEC coordination platform development roadmap sequences integration of NHS 111, ambulance, ED, UTC, SDEC, and mental health crisis services',
+            'Directory of Services governance and maintenance planning ensures real-time accuracy of service availability across all UEC pathways',
+            'Surge and mutual aid digital capability is planned with defined escalation triggers, system-wide communication protocols, and cross-provider coordination tools',
+            'Mental health crisis pathway digital integration is planned with crisis services, ambulance, and ED to reduce inappropriate conveyance and improve crisis care',
+            'Resource allocation for ICS UEC coordination digital infrastructure is defined across system partners with clear accountability and funding arrangements',
+          ],
+          definition: [
+            'UEC system escalation procedures define trigger criteria, decision authority, mutual aid activation, and communication protocols across all system partners',
+            'Directory of Services maintenance standards define update frequency, accuracy requirements, and governance accountability for service information',
+            'Data sharing agreements enable real-time UEC data exchange across provider organisations within the ICS',
+            'Mental health crisis pathway standards define referral criteria, response timeframes, and handover requirements between ambulance, ED, and crisis services',
+          ],
+          management: [
+            'System-wide UEC performance metrics including handover delays, 111 call outcomes, UTC and SDEC utilisation, and mental health crisis response times are monitored',
+            'Directory of Services accuracy is monitored through regular audit with improvement processes where inaccurate signposting is identified',
+            'Mutual aid and surge event performance is reviewed after each activation with lessons learned informing protocol and system improvements',
+            'Mental health crisis pathway outcomes including conveyance rates, ED presentations, and crisis resolution times are monitored across the system',
+          ],
+          optimisation: [
+            'Predictive demand modelling across the UEC system enables proactive capacity deployment, reducing reactive surge management and improving patient flow',
+            'AI-assisted pathway navigation improves real-time signposting accuracy and reduces avoidable ED attendances through more precise alternative care matching',
+            'Cross-system UEC data is integrated with population health platforms to identify frequent users of urgent care and enable proactive planned care interventions',
+          ],
+        }
+      },
+    ]
+  },
+  {
+    id: 'd3', num: '3', label: 'Patient-facing digital services',
+    orgTypes: ['all','acute','community','mental','ics','primary'],
+    processes: [
+      { num: '3.1', label: 'Patient access and engagement', scope: 'Portal, records access, appointment booking',
+        scopeNote: 'Applies to all provider types with patient-facing digital services.',
+        practices: {
+          delivery: ['Patient portal platform is deployed and accessible online and via mobile app with NHS login integration where applicable','Patients can view their health records online including summary care record, test results, medications, and care plans','Patients can book, cancel, and reschedule appointments online across primary care and selected outpatient services','Automated appointment reminders are sent via SMS, email, and app notifications reducing DNA rates','Patients can access their immunisation, screening, and medication records through the portal','Secure messaging enables patients to communicate with clinical teams within defined response time standards'],
+          planning: ['Patient portal feature development roadmap is documented with adoption targets and digital inclusion strategy','Patient adoption and engagement strategy exists with phased rollout plans and promotion activities across patient groups','Integration roadmap with clinical scheduling systems, EHR, and NHS App is planned and resourced','Equity of access to portal services is planned with targeted support for digitally excluded patient groups','Benefits realisation plan identifies measurable outcomes including reduced administrative contact and improved patient experience','Workforce planning ensures clinical and administrative staff are equipped to support patients in using digital access tools'],
+          definition: ['Information governance policies define patient identity verification, consent, and data access standards for portal services','Portal accessibility standards meet WCAG 2.1 AA minimum requirements with alternative format provision','Clinical content standards define what information is displayed to patients, with what context, and in what format','Patient communication standards define response timeframes, escalation pathways, and out-of-hours management for secure messaging'],
+          management: ['Portal registration rates, active user numbers, and engagement metrics are monitored and reported regularly','Patient experience of portal services is systematically measured with feedback informing iterative improvement','Equity of access is monitored by deprivation, age, ethnicity, and disability status with targeted improvement where gaps are identified','Digital inclusion support effectiveness is monitored including uptake of assisted digital services and alternative access routes'],
+          optimisation: ['AI-assisted appointment triage improves patient self-service by matching patients to the most appropriate appointment type and pathway','Portal usage data and patient feedback are systematically analysed to drive continuous improvement in service design','Integration with wearables and patient-generated health data enables personalised health monitoring and proactive outreach'],
+        }
+      },
+      { num: '3.2', label: 'Digital front door and triage', scope: 'Symptom checking, care navigation, NHS 111',
+        scopeNote: 'Applies to primary care, ICS, and acute providers with urgent access services. Clinically distinct from ED triage (2.2).',
+        practices: {
+          delivery: ['Digital triage platform is deployed and accessible online and via mobile app enabling patient-initiated symptom checking and care navigation','Patients can access validated symptom checking tools with appropriate service signposting to GP, pharmacy, urgent care, or self-care','Integration with NHS 111 Online exists with clinical safety protocols ensuring appropriate escalation of high-risk presentations','NHS App integration provides a single digital entry point for service access where applicable','Digital care navigation directs patients to local services using real-time Directory of Services data','Service operates 24/7 with appropriate clinical oversight and escalation pathways for high-risk presentations'],
+          planning: ['Digital front door strategy is documented and aligned with ICS plans for UEC transformation and primary care access','Service-by-service integration plan exists covering GP, pharmacy, urgent care, and emergency services','Clinical safety assessment (DCB0129) is completed, maintained, and reviewed following any significant service change','Platform selection considers clinical requirements, interoperability, security, and user experience across diverse patient populations','Marketing and promotion strategy drives patient awareness and uptake across the registered population','Equity of access planning ensures digital front door services do not create barriers for digitally excluded patient groups'],
+          definition: ['Clinical suitability criteria define which patient presentations are appropriate for digital triage and which require immediate escalation','Triage algorithm standards define clinical validation requirements, review frequency, and governance for content updates','Information governance policies define patient identity, consent, and data sharing standards for digital triage services','Clinical safety standards (DCB0129/DCB0160) are applied to all triage algorithms and clinical decision logic'],
+          management: ['Digital triage utilisation is monitored by presentation type, outcome, and patient demographic with trends informing service development','Clinical safety incidents related to digital triage are tracked and reviewed with governance reporting','Reduction in inappropriate ED and urgent care attendances is measured and reported as a key benefit metric','Patient experience of digital triage is systematically measured with feedback informing algorithm and service improvements'],
+          optimisation: ['AI-assisted symptom analysis improves triage accuracy and reduces inappropriate escalation and under-triage incidents','Natural language processing enables more flexible patient-reported symptom capture improving triage sensitivity and specificity','Triage outcome data is analysed to identify pathway improvement opportunities and inform proactive population health interventions'],
+        }
+      },
+      { num: '3.3', label: 'Self-care, prevention and digital inclusion', scope: 'Self-management, PGHD, equity of access',
+        scopeNote: 'Applies to all provider types and ICS bodies with population health responsibilities.',
+        practices: {
+          delivery: ['Digital self-management tools and condition-specific health apps are available and accessible to patients with chronic and long-term conditions','Patient-generated health data from wearables, home monitoring devices, and mobile apps can be captured and transmitted to clinical systems','Patient-reported outcome measures (PROMs) and experience measures (PREMs) are collected digitally and integrated with clinical records','Assisted digital support service is operational providing telephone, in-person, and online help for patients with low digital literacy','Alternative non-digital access routes remain available for all services with equivalent quality and access standards','Digital champions and health navigators in community settings support patients from digitally excluded groups to access services'],
+          planning: ['Self-care and prevention digital strategy articulates vision with evidence-based content development roadmap and clinical integration plan','Digital inclusion strategy identifies specific barriers by patient population with targeted intervention plans and partnership approach','PGHD integration strategy defines clinical use cases, technical architecture, interoperability standards, and governance framework','Community organisation partnerships are planned and resourced to deliver digital skills support to excluded populations','Content development plan prioritises high-impact conditions aligned to population health priorities and NHS Ten Year Plan shifts','Equity impact assessment ensures digital services do not widen health inequalities with monitoring and improvement mechanisms'],
+          definition: ['PGHD governance standards define data quality, consent, clinical validation, and integration requirements for patient-generated data','Digital inclusion standards define minimum accessibility requirements and alternative access obligations across all digital services','Self-management content standards define clinical review requirements, update frequency, and evidence base for health information','Proxy access arrangements enable carers and family members to support patients with appropriate consent and governance safeguards'],
+          management: ['Self-management tool uptake, engagement, and patient-reported outcomes are monitored across condition areas and patient groups','Digital exclusion risk is monitored across the registered population with proactive identification of individuals requiring support','PGHD integration quality and clinical utility are monitored with feedback from clinicians informing platform and pathway improvement','Equity of access metrics are reported regularly to governance bodies with improvement actions where disparities are identified'],
+          optimisation: ['AI-driven personalisation delivers targeted self-management content and health behaviour interventions based on patient profile and risk','Population-level PGHD analysis identifies emerging health trends and enables proactive community health interventions','Digital inclusion innovations including offline-capable tools, simplified interfaces, and community device programmes are evaluated and adopted'],
+        }
+      },
+    ]
+  },
+  {
+    id: 'd4', num: '4', label: 'Virtual and remote care',
+    orgTypes: ['all','acute','community','mental','primary'],
+    processes: [
+      { num: '4.1', label: 'Teleconsultation', scope: 'Video, telephone, asynchronous consultation',
+        scopeNote: 'Applies to all provider types offering remote clinical consultations.',
+        practices: {
+          delivery: ['Video consultation platforms are operationally deployed and actively used across multiple clinical specialties enabling patients to attend appointments from home or community settings','Asynchronous consultation platforms are deployed enabling patients to submit clinical queries, symptoms, photographs, and structured information for clinician review without real-time interaction','Telephone consultation capability is integrated with clinical scheduling systems and documented within the EHR with call outcomes and clinical decisions recorded','Remote consultations are supported across primary care, outpatient, mental health, and community services with clinicians able to prescribe, order investigations, and make referrals','Teleconsultation platforms are accessible to patients via web browser and mobile app without requiring software installation with technical support available','Appointment scheduling systems accommodate remote consultation booking with patients able to select their preferred consultation modality where clinically appropriate'],
+          planning: ['A teleconsultation strategy is documented articulating vision for remote care delivery across all relevant specialties with a roadmap for expanding modalities and patient cohorts','Clinical pathway redesign identifies which consultations are clinically appropriate for remote delivery with clear criteria for face-to-face escalation','Equity of access planning addresses the needs of patients facing barriers to teleconsultation including digital exclusion, language, disability, and connectivity','Technical infrastructure planning ensures adequate bandwidth, device availability for clinicians, and platform resilience to support teleconsultation at scale','Integration planning with the digital front door, NHS App, and patient booking systems creates a coherent patient journey from initial contact to remote assessment','Workforce planning addresses clinician training, protected time for asynchronous consultation review, and management of remote consultation workload'],
+          definition: ['Clinical suitability criteria define which consultation types, conditions, and patient groups are appropriate for video, telephone, and asynchronous modalities','Documentation standards define how remote consultation outcomes, clinical decisions, prescriptions, and referrals are recorded in the EHR','Asynchronous consultation response standards define maximum response timeframes by clinical urgency and the scope of clinical assessment and treatment that can be provided remotely','Information governance policies define consent requirements, data handling standards, and patient identity verification procedures for all remote consultation modalities'],
+          management: ['Teleconsultation utilisation is monitored by modality, specialty, and patient group with trends reported to clinical and operational governance','Patient experience of remote consultations is systematically measured with feedback informing iterative improvement of platforms and clinical workflows','Clinical safety incidents related to teleconsultation including missed diagnoses, inappropriate remote assessment, and technical failures are tracked and reviewed','Equity of access to teleconsultation is monitored by deprivation, ethnicity, age, and disability status with targeted improvement where disparities are identified'],
+          optimisation: ['AI-assisted triage of asynchronous consultation requests prioritises clinical urgency and identifies high-risk presentations requiring immediate escalation','Remote consultation outcome data is analysed to identify conditions where teleconsultation produces equivalent or superior outcomes informing evidence-based pathway redesign','Innovation in remote clinical assessment including AI-assisted symptom analysis, peripheral device integration, and dermatological image analysis is evaluated within governance frameworks'],
+        }
+      },
+      { num: '4.2', label: 'Remote patient monitoring', scope: 'RPM, wearables, deterioration detection',
+        scopeNote: 'Applies to community, acute, and mental health providers with chronic disease and virtual ward programmes.',
+        practices: {
+          delivery: ['Remote patient monitoring platform is deployed and operational with devices distributed to appropriate patients for chronic condition and post-acute monitoring','Monitoring devices capture and transmit vital signs and symptoms securely to clinical platforms in near real time including oximeters, blood pressure monitors, glucometers, and weight scales','Clinical dashboards display patient monitoring data with trend analysis, automated alerts, and deterioration flags visible to clinical monitoring teams','Automated alerts notify clinical teams of concerning readings or deteriorating trends with defined escalation pathways and response timeframes','Monitoring protocols operate for multiple conditions including heart failure, COPD, hypertension, diabetes, and post-operative care','Patient self-reported symptoms are captured alongside device readings with integrated messaging enabling patient-clinician communication'],
+          planning: ['Remote patient monitoring strategy is documented with condition priorities, patient selection criteria, and benefits realisation targets','Clinical pathway redesign identifies patients appropriate for remote monitoring and defines monitoring parameters, alert thresholds, and clinical response workflows','Device procurement strategy ensures adequate supply, standardisation, and maintenance with equitable distribution across patient populations','Technical architecture supports scalable data integration, storage, and interoperability with EHR and shared care record systems','Workforce planning addresses clinical monitoring capacity, alert management protocols, and training for both patients and clinical staff','Integration with virtual ward infrastructure is planned to enable seamless transition between remote monitoring and hospital-level acute care at home'],
+          definition: ['Remote monitoring clinical protocols define inclusion criteria, monitoring parameters, alert thresholds, and escalation pathways by condition and patient group','Patient consent and information standards define data sharing, device use, and withdrawal arrangements for all monitoring programmes','Clinical response standards define maximum response times, escalation routes, and out-of-hours arrangements for monitoring alerts','Device management standards define cleaning, maintenance, calibration, and replacement procedures ensuring continued accuracy and patient safety'],
+          management: ['Remote monitoring programme outcomes including reduction in emergency admissions, length of stay, and unplanned contacts are measured and reported','Patient experience of remote monitoring is systematically measured with feedback informing programme design and device selection','Alert response times, escalation compliance, and clinical outcome data are monitored to evaluate protocol effectiveness and identify improvement opportunities','Technical platform performance including connectivity, device accuracy, and data completeness is monitored against defined service standards'],
+          optimisation: ['AI models predict deterioration risk from continuous monitoring data identifying patients requiring proactive clinical intervention before crisis occurs','Machine learning improves alert specificity by learning from clinical responses to reduce false positives and alert fatigue in monitoring teams','Remote monitoring data is integrated with population health platforms enabling system-level analysis of chronic disease management outcomes'],
+        }
+      },
+      { num: '4.3', label: 'Virtual wards and hospital at home', scope: 'Acute remote care, virtual bed management',
+        scopeNote: 'Primarily applicable to acute trusts and community providers with virtual ward programmes.',
+        practices: {
+          delivery: ['Virtual ward service is operational with defined bed capacity, admission criteria, and pathways for both early discharge and admission avoidance','Patients receive hospital-level acute care at home with remote monitoring providing continuous or frequent vital signs data and clinical oversight','Virtual multidisciplinary team conducts daily reviews using clinical dashboard with all virtual ward patients visible with status indicators','Community nursing and therapy services visit patients at home with rapid response capability for urgent clinical deterioration','Video consultations enable face-to-face clinical assessment within the virtual ward pathway with clear escalation to physical admission when required','Medication delivery to patients\' homes operates where required with electronic prescribing integrated into virtual ward workflows'],
+          planning: ['Virtual ward strategy is documented with target capacity, conditions covered, workforce model, and integration with community and acute services','Capacity modelling determines appropriate virtual bed numbers, patient flow, and workforce requirements with sustainable funding secured','Clinical pathway development identifies suitable patient cohorts by condition and risk level with evidence-based admission and discharge criteria','Integration with NHS England virtual ward programme requirements and reporting obligations is planned and implemented','Community service integration planning ensures nursing, therapy, pharmacy, and social care can support virtual ward patients at home','Technology infrastructure planning addresses remote monitoring platforms, video consultation, clinical dashboard, and EHR integration'],
+          definition: ['Virtual ward admission and discharge criteria define clinical eligibility, risk stratification, and care transition standards for each pathway','Clinical monitoring protocols define observation frequency, vital signs parameters, alert thresholds, and escalation pathways by condition','Rapid response and deterioration management procedures define clinical response timeframes, home visit criteria, and hospital admission pathways','MDT governance arrangements define clinical leadership, accountability, documentation standards, and quality review processes for virtual ward care'],
+          management: ['Virtual ward occupancy, admission rates, length of stay, and early discharge outcomes are monitored against capacity targets and clinical benchmarks','Patient safety outcomes including unplanned readmissions, adverse events, and mortality are tracked and reviewed through clinical governance','Patient and carer experience of virtual ward care is systematically measured with feedback informing service development','Clinical staff experience and workload are monitored to ensure virtual ward programmes are sustainable and do not compromise wider service delivery'],
+          optimisation: ['Predictive models identify optimal patient cohorts for virtual ward admission maximising clinical benefit and reducing inappropriate placement','AI-assisted monitoring improves deterioration detection accuracy and reduces clinical monitoring burden enabling programme scale-up','Cross-organisational virtual ward data enables benchmarking, pathway optimisation, and identification of exemplar practice across the ICS'],
+        }
+      },
+    ]
+  },
+  {
+    id: 'd5', num: '5', label: 'Integrated care and interoperability',
+    orgTypes: ['all','acute','community','mental','ics'],
+    processes: [
+      { num: '5.1', label: 'Shared care records', scope: 'Cross-org access, consent, governance', scopeNote: 'ICS-level process. Assessed across all partner organisations contributing to and consuming the shared care record.', practices: { delivery: ['Shared care record platform is deployed and accessible across ICS partner organisations with multiple organisations actively contributing data','Clinicians can view patient records from other organisations at point of care including medications, allergies, diagnoses, and test results','GP summary care record is accessible to secondary and community care with hospital discharge summaries shared with primary and community care','Consent management system captures and enforces patient sharing preferences with National Data Opt-Out integrated and respected','Emergency care clinicians have access to essential patient information across all care settings 24/7','Patients can view their own shared care record where implemented with appropriate contextual information'], planning: ['ICS-wide shared care record strategy is documented and agreed by all partners with phased implementation plan and technical architecture','Information governance framework is established with data sharing agreements active across all contributing organisations','Consent model design balances patient autonomy with care coordination needs with public engagement informing the approach','Resource allocation for shared care record development, maintenance, and onboarding of new organisations is defined and secured','Interoperability standards adoption plan sequences FHIR, SNOMED CT, and NHS data standards implementation across partner systems','Benefits realisation plan identifies measurable outcomes for care coordination, information availability, and patient safety improvement'], definition: ['Data sharing agreements define scope, governance, access controls, and audit requirements for each contributing organisation','Legitimate relationship policies define which clinicians can access which patient records under what circumstances','Consent and opt-out management procedures define how patient preferences are captured, stored, enforced, and communicated','Data quality standards for shared care record contribution define minimum completeness and accuracy requirements by data type'], management: ['Shared care record usage is monitored including access rates, contributing organisation activity, and clinician adoption trends','Information governance compliance is monitored including inappropriate access incidents, audit trail completeness, and data breach response','Patient opt-out rates and consent preference changes are monitored with patient communication effectiveness reviewed','Shared care record data quality is monitored across contributing organisations with improvement actions where standards are not met'], optimisation: ['AI-assisted summarisation generates clinician-facing patient summaries from shared care record data improving efficiency and reducing information overload','Shared care record data is analysed at population level to identify care coordination gaps, high-risk patients, and system improvement opportunities','Federated analytics across the shared care record enable ICS-level insight without centralising patient data in ways that require additional consent'] } },
+      { num: '5.2', label: 'Referral and care transitions', scope: 'e-RS, transfer of care, discharge', scopeNote: 'Applies to all providers involved in referral management and care transitions.', practices: { delivery: ['NHS e-Referral Service (e-RS) is deployed and operational with active slot booking utilised across all relevant pathways','Electronic referrals are submitted and processed as the primary method across primary, secondary, and community care','Transfer of Care documentation is generated and transmitted digitally using PRSB standards at all care transitions','Referral status tracking is available in real time to referring clinicians, receiving services, and patients','Electronic discharge summaries reach GP systems within 24 hours of discharge with structured data fields completed','Advice and Guidance service operates as alternative to referral across major specialties reducing unnecessary outpatient appointments'], planning: ['ICS Digital Strategy includes explicit referral and care transition transformation objectives aligned to NHS Ten Year Plan','e-RS optimisation roadmap addresses slot utilisation, direct booking expansion, and integration with shared care records','Transfer of Care standards adoption plan sequences PRSB standard implementation across all care settings and system types','Resource allocation for referral management system development and care transition improvement is defined and secured','Patient notification automation is planned via NHS App or SMS for referral status, appointment confirmation, and care transition information','Integration planning with Directory of Services ensures accurate service information for referral decision support'], definition: ['e-RS operational standards define referral quality, triage timeframes, and clinical prioritisation requirements by specialty','Transfer of Care documentation standards define minimum content, transmission timeframes, and receiving clinician acknowledgement requirements','Advice and Guidance standards define response timeframes, clinical scope, and escalation criteria for each participating specialty','Discharge planning standards define discharge summary content, distribution requirements, and follow-up action communication standards'], management: ['e-RS slot utilisation rates, referral-to-treatment times, and booking conversion rates are monitored and reported','Transfer of Care documentation timeliness and completeness are monitored with improvement actions for persistent underperformance','Discharge summary completion rates and time-to-receipt by GPs are monitored with performance reported to clinical governance','Patient experience of referral and transition processes is measured with specific focus on information continuity and communication quality'], optimisation: ['AI-assisted referral triage improves clinical prioritisation accuracy and reduces inappropriate referrals through better decision support at point of referral','Predictive analytics identify patients at high risk of delayed care transitions enabling proactive planning and intervention','Cross-system referral pathway data enables ICS-level analysis of pathway variation, bottlenecks, and improvement opportunities'] } },
+      { num: '5.3', label: 'Care pathway digitisation', scope: 'MDT coordination, integrated pathways', scopeNote: 'Applies to acute trusts, community providers, and ICS bodies managing complex multi-specialty and cross-organisational pathways.', practices: { delivery: ['Digital care pathway tools are deployed and accessible to clinicians across settings for priority conditions including frailty, diabetes, cancer, and stroke','Integrated care pathways span organisational boundaries with clinical staff able to view patient position within pathway and milestone completion','Virtual MDT coordination platform enables digital MDT meetings with video conferencing integrated with clinical systems and shared patient lists','MDT discussions and decisions are documented digitally in accessible formats with action tracking ensuring recommendations are implemented','Pathway adherence is supported through embedded clinical guidance and alerts notifying clinicians of missed milestones or delays','Patients and carers can view their care pathway and progress where clinically appropriate and technically implemented'], planning: ['Pathway digitisation strategy is documented with priority conditions identified based on population health need and care variation evidence','Cross-organisation implementation planning ensures consistent adoption and governance across all providers within each pathway','Technology platform selection supports pathway functionality, interoperability, and integration with existing clinical systems','Clinical pathway development process involves multidisciplinary teams with patient and carer involvement in design and testing','MDT coordination governance defines clinical leadership, meeting structures, documentation standards, and cross-organisation accountability','Resource allocation for pathway digitisation and MDT platform development is defined with benefits realisation targets'], definition: ['Digital care pathway standards define clinical content, evidence base, update frequency, and governance for each prioritised pathway','MDT governance arrangements define membership, quorum, documentation, and decision-making standards for each MDT type','Pathway variation standards define acceptable variation ranges and escalation criteria for clinical review','Patient engagement standards define how patients are informed about and involved in their pathway and MDT decisions'], management: ['Pathway adherence rates, milestone completion, and care variation metrics are monitored with improvement actions where variation is unwarranted','MDT decision quality, recommendation implementation rates, and patient outcomes are evaluated through clinical audit','Patient experience within digitised pathways is measured with feedback informing iterative pathway and platform improvement','MDT platform utilisation, virtual meeting quality, and cross-organisation participation are monitored to identify adoption barriers'], optimisation: ['AI-assisted pathway navigation identifies patients at risk of pathway delay or deviation enabling proactive clinical intervention','Natural language processing extracts pathway-relevant clinical data from unstructured records improving completeness of pathway documentation','Cross-organisational pathway benchmarking enables identification of variation, exemplar practice, and system-wide improvement opportunities'] } },
+      { num: '5.4', label: 'Health and social care integration', scope: 'Cross-sector, community, social care', scopeNote: 'Primarily an ICS-level process. Assessed across health, social care, voluntary sector, and community organisations.', practices: { delivery: ['Shared care record provides cross-sectoral access to relevant health and social care information with social care systems connected to health information infrastructure','Care coordination platforms support multi-agency care planning and reviews with unified assessment processes capturing health and social care needs digitally','Digital referrals operate between health and social care services with integrated discharge planning involving health, social care, and community partners','Care home connectivity enables access to shared records and remote clinical support with digital prescribing and clinical review capabilities','Safeguarding information is shared appropriately across organisational boundaries with digital workflows supporting multi-agency safeguarding processes','Voluntary and community sector organisations participate in appropriate information sharing within the ICS digital infrastructure'], planning: ['ICS Digital Strategy includes explicit health and social care integration objectives with Place-based partnership plans prioritising integration for population outcomes','Multi-agency governance structures coordinate integration planning across statutory partners with clear accountability and resource allocation','Interoperability roadmap sequences connection of social care systems, community services, and voluntary sector to ICS digital infrastructure','Information governance framework is extended to cover cross-sector data sharing with data protection impact assessments completed','Social care workforce digital capability development is planned to ensure staff can use integrated systems effectively','Digital social care adoption is planned with targeted support for care homes, domiciliary care, and third sector organisations'], definition: ['Cross-sector data sharing agreements define scope, governance, and legal basis for health and social care information exchange','Unified assessment standards define information capture requirements that meet both health and social care needs','Digital referral standards for health to social care and social care to health transitions define content, timeframes, and acknowledgement requirements','Safeguarding information sharing protocols define what information can be shared, with whom, and under what circumstances'], management: ['Health and social care integration outcomes including avoidable admissions, delayed transfers of care, and joint care plan completion are monitored','Cross-sector digital system adoption and usage are monitored with improvement support for organisations with low engagement','Information governance compliance across health and social care partners is monitored with incident reporting and learning processes','Patient and service user experience of integrated health and social care is measured with feedback informing service and digital platform improvement'], optimisation: ['AI-assisted identification of individuals with complex health and social care needs enables proactive integrated care planning before crisis','Cross-sector data analysis identifies patterns in health and social care demand enabling population-level planning and prevention investment','Innovation in digital social care including remote care monitoring, digital care planning, and AI-assisted assessment is evaluated and adopted where evidence supports'] } },
+      { num: '5.5', label: 'Data governance and interoperability standards', scope: 'FHIR, SNOMED, information sharing', scopeNote: 'Applies to all provider and ICS organisations. Assessed at both organisational and ICS system level.', practices: { delivery: ['Data governance framework operates with defined roles, responsibilities, and decision-making authority covering all data domains and systems','Interoperability standards (FHIR UK Core, SNOMED CT, NHS Data Dictionary) are implemented consistently across clinical and administrative systems','Information sharing agreements enable appropriate data exchange across organisational boundaries with National Data Opt-Out integrated and respected','Data quality monitoring identifies and addresses accuracy, completeness, and validity issues across critical data domains continuously','Master data management ensures consistency of key reference data including patients, organisations, and practitioners across systems','Clinical coding standards ensure accurate diagnosis and procedure recording with coding quality monitoring and improvement processes'], planning: ['Data governance strategy articulates vision, principles, and maturity objectives with improvement roadmap and resource commitments','Interoperability roadmap sequences FHIR, SNOMED CT, and NHS data standards adoption across all clinical systems and integration interfaces','Data quality improvement programme prioritises domains by clinical and operational impact with ownership assigned by data domain','Information sharing expansion plan sequences integration of additional data sources including social care, community, and third sector','Metadata management and data catalogue development is planned to improve data discoverability and support analytics and research','Horizon scanning for emerging interoperability standards and regulatory requirements informs planning and investment decisions'], definition: ['Data governance policies define data ownership, stewardship responsibilities, access controls, and accountability for data quality','Interoperability standards specify required terminology, messaging, and API standards for all system integrations and data exchanges','Data quality standards define minimum thresholds, measurement methods, and remediation requirements for each data domain','Information sharing protocols define legal basis, consent requirements, and security standards for each approved data sharing arrangement'], management: ['Data quality metrics are reported regularly to governance bodies with trend analysis and improvement action tracking','Interoperability standards compliance is tested and monitored across all integration interfaces with non-compliance addressed through defined processes','Data governance maturity is assessed periodically against recognised frameworks with improvement plans developed and tracked','Information sharing agreement compliance is monitored with regular review of data flows, access audit trails, and incident management'], optimisation: ['Automated data quality monitoring and remediation reduces manual data quality management burden and improves timeliness of quality assurance','Federated data access models enable analytics and research use of data across organisational boundaries without centralising sensitive data','Emerging standards including international patient access APIs and cross-border interoperability frameworks are evaluated and adopted where strategically beneficial'] } },
+    ]
+  },
+  {
+    id: 'd6', num: '6', label: 'Population health and analytics',
+    orgTypes: ['all','ics','acute'],
+    processes: [
+      { num: '6.1', label: 'Population health management', scope: 'PHM platform, risk stratification, segmentation', scopeNote: 'Primarily ICS-level. Assessed across the ICS footprint with input from primary care and community providers.', practices: { delivery: ['Population health platform aggregates data from primary care, secondary care, community, and social care creating a comprehensive population health dataset','Individual-level data linkage creates longitudinal patient records enabling risk stratification and cohort identification across the ICS population','Risk stratification algorithms identify individuals at high risk of adverse outcomes with impactability modelling to focus interventions on those most likely to benefit','Health inequalities dashboards monitor outcome variation by deprivation, ethnicity, and protected characteristics with care gap analysis identifying unmet needs','Real-time population health dashboards inform operational and strategic decisions with patient-level intervention lists guiding frontline clinical teams','Social prescribing link workers receive targeted referrals based on risk and need with personalised care and support planning for high-risk individuals'], planning: ['ICS population health strategy articulates vision, priorities, and measurable objectives with alignment to Core20PLUS5 and NHS Ten Year Plan','Data infrastructure roadmap sequences integration of health, social care, and wider determinants of health data into the population health platform','Analytics capability development addresses workforce skills in data science, clinical informatics, and population health with training and recruitment plans','Risk stratification model development plan identifies which prediction models to develop, validate, and deploy with clinical engagement in model design','Health inequalities reduction plan sets targets for closing outcome gaps with investment in targeted interventions for identified cohorts','Benefits realisation framework measures population health impact of PHM interventions including admission avoidance and prevention outcomes'], definition: ['Population health analytics standards define data linkage methodology, de-identification requirements, and consent arrangements for population-level analysis','Risk stratification model governance defines validation requirements, performance monitoring, bias assessment, and clinical oversight for each model','Cohort identification standards define criteria, clinical validation, and review frequency for high-risk patient registers','Intervention allocation standards define how patients are matched to services based on risk profile, impactability, and personal preferences'], management: ['Risk model performance is monitored including sensitivity, specificity, and predictive accuracy with regular recalibration where performance degrades','Intervention uptake, completion, and impact are tracked at individual and cohort levels with outcomes reported to population health governance','Health inequalities metrics are reported quarterly to ICS Board with progress against reduction targets and escalation where disparities are widening','PHM platform data quality, coverage, and timeliness are monitored with improvement actions where data completeness falls below defined thresholds'], optimisation: ['Advanced machine learning models improve risk prediction accuracy by incorporating a broader range of clinical, social, and behavioural determinants','Natural language processing extracts population health signals from unstructured clinical data improving coverage and timeliness of risk identification','Cross-ICS population health benchmarking identifies variation in outcomes and intervention effectiveness enabling evidence-based system improvement'] } },
+      { num: '6.2', label: 'Analytics and data quality', scope: 'BI, descriptive and predictive analytics, data quality', scopeNote: 'Applies to all provider and ICS organisations.', practices: { delivery: ['Business intelligence platform provides self-service reporting and dashboards enabling clinical, operational, and strategic decision-making across the organisation','Descriptive analytics report on activity, performance, quality, and outcomes with operational reporting supporting daily management decisions','Predictive analytics identify patients at risk, forecast demand, and model service scenarios to support proactive planning and resource allocation','Data visualisation dashboards enable exploration and insight discovery with executive dashboards providing strategic oversight and performance monitoring','Clinical analytics support pathway optimisation and variation reduction with quality improvement analytics supporting PDSA cycles','Data quality monitoring operates continuously across all critical data domains with validation rules preventing invalid data entry at source'], planning: ['Analytics strategy articulates vision for descriptive, predictive, and prescriptive analytics with use case prioritisation focused on highest clinical and operational value','Analytics infrastructure planning addresses platforms, tools, and computational capacity with cloud migration strategy where appropriate','Analytical workforce development plan builds data literacy, analytical skills, and data science capability across clinical and operational staff','Data quality improvement programme addresses root causes of data quality issues with ownership and accountability assigned by domain','Embedded analytics deployment plan sequences integration of analytics into clinical workflows enabling real-time decision support','Research and innovation analytics capability development addresses health data science, real-world evidence generation, and commercial research partnership'], definition: ['Analytics governance standards define data access, model validation, output quality assurance, and accountability for analytical products','Data quality standards define minimum thresholds, measurement dimensions, and remediation requirements for each data domain','Statistical analysis standards define methods, validation requirements, and peer review processes for analytical outputs used in decision-making','Data literacy standards define minimum analytical capability expectations by role and seniority with training pathways to achieve competency'], management: ['Analytics product quality, usage, and decision impact are monitored with regular review of whether analytical outputs are informing intended decisions','Data quality metrics are reported regularly to governance bodies with trend analysis identifying domains requiring improvement investment','Analytical workforce capability is assessed against competency frameworks with gaps addressed through training and recruitment','Platform performance, availability, and query response times are monitored to ensure analytics infrastructure meets user requirements'], optimisation: ['AI-generated insights surface non-obvious patterns in complex datasets enabling discovery analytics beyond traditional reporting approaches','Automated anomaly detection identifies data quality issues and unusual patterns in operational data enabling faster response to emerging problems','Advanced analytical techniques including causal inference and simulation modelling improve understanding of intervention effectiveness and system dynamics'] } },
+      { num: '6.3', label: 'Screening and prevention', scope: 'National programmes, inequalities monitoring', scopeNote: 'Applies to primary care, ICS, and acute providers with screening and prevention responsibilities.', practices: { delivery: ['National screening programme invitation systems operate for eligible populations including breast, cervical, bowel, diabetic eye, and antenatal and newborn screening','NHS Health Check programme invitations are automated for eligible 40–74 year olds with digital booking and results communication','Childhood immunisation schedules are digitally managed with automated call-recall and real-time coverage monitoring','Cancer screening uptake is tracked with targeted outreach to non-responders using population health platform data','Follow-up pathways for abnormal screening results operate with timely digital referral and patient communication','Preventive health reminders are delivered digitally for screenings, immunisations, and health checks using patient portal and NHS App'], planning: ['Prevention strategy articulates vision across the life course and disease areas with alignment to NHS Ten Year Plan sickness-to-prevention shift','Screening programme coverage planning ensures adequate capacity with equity-focused targeting for underserved populations','Call-recall system modernisation roadmap addresses digital notification, online booking integration, and NHS App connectivity','Health promotion digital strategy defines channel mix, content standards, and targeting approach for preventive interventions','Workforce planning addresses screening programme capacity, community health worker deployment, and digital health coaching provision','Integration planning with PHM platform ensures screening data informs population health risk stratification and intervention targeting'], definition: ['Screening programme standards define invitation criteria, quality assurance requirements, and fail-safe mechanisms for each national programme','Abnormal result management standards define referral timeframes, patient communication requirements, and follow-up tracking for each programme','Call-recall governance standards define list management, exclusion criteria, and patient communication standards for invitation systems','Digital health promotion content standards define evidence requirements, review frequency, and accessibility obligations for preventive information'], management: ['Screening programme coverage rates are monitored by programme, geography, and demographic group with Core20PLUS5 sub-group analysis','Uptake variation by deprivation, ethnicity, and disability status is monitored with targeted intervention where inequalities persist','Follow-up completion rates and time-to-diagnosis for abnormal screening results are monitored against defined quality standards','Preventive intervention effectiveness is evaluated through population health outcome data with programme improvement where uptake or impact is below target'], optimisation: ['AI-powered personalised outreach improves screening uptake by targeting invitation timing, channel, and content to individual patient preferences and barriers','Predictive analytics identify individuals at highest risk of specific conditions enabling targeted screening intensification and preventive intervention','Cross-programme screening data integration enables identification of multi-morbidity patterns and coordinated preventive care planning'] } },
+    ]
+  },
+  {
+    id: 'd7', num: '7', label: 'Digital infrastructure and security',
+    orgTypes: ['all'],
+    processes: [
+      { num: '7.1', label: 'Infrastructure management', scope: 'Cloud, network, devices, ITSM', scopeNote: 'Applies to all organisations managing digital infrastructure.', practices: { delivery: ['Cloud infrastructure provides scalable, resilient platform for digital applications with network connectivity operating at high availability across all clinical and administrative locations','End-user devices (desktops, laptops, tablets, mobile devices) are deployed and supported with wireless networks providing seamless coverage in all clinical areas','Virtual desktop infrastructure supports flexible and secure remote access with mobile device management securing and supporting clinical mobility','IT Service Management processes and tools provide first-line support, incident management, problem management, and change management for all digital services','Service level agreements define and measure service commitments with a service catalogue publishing available IT services and request procedures','Infrastructure monitoring provides real-time visibility of performance and availability with capacity management ensuring adequate resources for demand'], planning: ['Infrastructure strategy articulates cloud-first, mobile-enabled, resilient platform vision with technology roadmap sequencing investments and migrations','Capacity planning forecasts compute, storage, network, and device requirements across the planning horizon with refresh cycle planning','Cloud migration strategy sequences workload migration from on-premise infrastructure with risk assessment and clinical service continuity planning','Network modernisation roadmap addresses bandwidth, Wi-Fi density, and connectivity requirements for clinical digital transformation','ITSM strategy articulates vision for service excellence with service improvement roadmap and ITIL framework adoption planning','Device lifecycle management ensures cost-effective technology refresh with sustainable procurement and responsible disposal standards'], definition: ['Infrastructure architecture standards define cloud, network, device, and data centre configuration requirements and compliance obligations','ITSM process standards define incident, problem, change, and release management procedures and performance targets','Service level agreement standards define availability, response time, and recovery targets by service criticality and clinical dependency','Configuration Management Database standards define asset recording, relationship mapping, and currency requirements for IT inventory'], management: ['Infrastructure availability, performance, and capacity are monitored continuously with executive and operational dashboards providing real-time visibility','ITSM performance metrics including incident resolution times, first contact resolution, and customer satisfaction are reported regularly','Change management compliance and failed change rates are monitored to identify process improvement opportunities and reduce service disruption','User satisfaction with IT services is measured through regular surveys with feedback informing service improvement priorities'], optimisation: ['Infrastructure automation and Infrastructure as Code reduce manual administration burden, improve consistency, and accelerate provisioning','AI-assisted IT operations predict infrastructure failures and performance degradation enabling proactive remediation before service impact','Continuous service improvement programmes use operational data and user feedback to systematically raise service quality and user experience'] } },
+      { num: '7.2', label: 'Cybersecurity and resilience', scope: 'Cyber controls, backup, DR, DSPT compliance', scopeNote: 'Applies to all organisations. DSPT compliance is mandatory for all NHS organisations.', practices: { delivery: ['Security Operations Centre monitors threats and security events 24/7 with multi-factor authentication protecting access to all critical clinical and administrative systems','Endpoint detection and response protects devices from malware with network security controls filtering malicious traffic and data encryption protecting information at rest and in transit','Vulnerability management identifies and remediates security weaknesses with security patch management maintaining current updates across all systems','High availability architecture operates with redundant components and automated backup systems protecting critical data with immutable backups preventing ransomware impact','Business continuity plans define procedures for operating during system disruptions with downtime procedures maintaining critical clinical processes','Incident response processes contain and remediate security breaches with 24/7 response capability and defined recovery time and point objectives'], planning: ['Cybersecurity strategy articulates vision, risk appetite, and investment roadmap with threat intelligence informing understanding of relevant threat actors','Business continuity strategy and business impact analysis identify critical systems, acceptable downtime tolerances, and tiered recovery priorities','Disaster recovery site planning ensures alternative infrastructure for critical system restoration with geo-redundant storage across multiple locations','Compliance roadmap addresses DSPT requirements, clinical safety standards (DCB0129/0160), and emerging regulatory obligations','Cybersecurity workforce development plan builds internal capability and defines roles, responsibilities, and escalation paths for security operations','Supply chain security assessment evaluates third-party risk with contractual security requirements for all digital suppliers and partners'], definition: ['Cybersecurity policies define acceptable use, access controls, incident reporting, and response obligations for all staff and systems','Data Security and Protection Toolkit completion process defines annual assessment methodology, evidence standards, and governance oversight','Disaster recovery and business continuity procedures define system prioritisation, activation criteria, and recovery sequencing for all major scenarios','Clinical safety standards application procedures define how DCB0129 and DCB0160 are applied to all clinical systems procurement and development'], management: ['DSPT compliance status is monitored annually with interim monitoring of key security controls and vulnerability remediation progress','Security incident rates, detection times, and response effectiveness are monitored with trends reported to information governance and board','Backup integrity and disaster recovery readiness are tested regularly with results reported to governance and recovery gap remediation tracked','Cybersecurity awareness training completion rates and simulated phishing exercise results are monitored across all staff groups'], optimisation: ['AI-powered threat detection improves identification of novel attack patterns and reduces mean time to detect security incidents','Automated security orchestration accelerates incident response by correlating alerts, prioritising threats, and executing predefined response playbooks','Continuous cyber resilience improvement uses threat intelligence, incident learning, and external assessment to systematically strengthen security posture'] } },
+      { num: '7.3', label: 'AI and data innovation', scope: 'AI governance, ethics, assurance, MLOps, research pipelines',
+        scopeNote: 'Featured process area. Governs AI infrastructure and ethics for the whole organisation. AI application assessed through the Optimisation dimension across all 29 process areas.',
+        practices: { delivery: ['Ethical AI framework is operationally deployed governing fairness, accountability, transparency, and explainability for all AI systems across the organisation','AI assurance processes are operational including clinical safety assessment (DCB0129/0160), AI as medical device regulatory compliance, and post-market surveillance','MLOps infrastructure supports model deployment, versioning, monitoring, and retraining with model registry maintaining inventory of all deployed AI models','Research data environment provides secure access to data for approved research with research governance processes ensuring ethical approval and regulatory compliance','Commercial research partnerships operate with appropriate governance, benefit sharing, and patient data protection safeguards','AI procurement capability is established enabling evaluation, commissioning, and ongoing performance monitoring of third-party AI tools'], planning: ['AI and machine learning strategy articulates vision, principles, and deployment roadmap with use case prioritisation focused on highest clinical and operational value','Ethical AI framework development addresses fairness, bias assessment, transparency, accountability, and explainability requirements for each AI use case','AI regulation compliance roadmap addresses MHRA medical device requirements, NHS AI governance frameworks, and international standards adoption','Research and innovation strategy articulates vision with research infrastructure investment planning covering data environments, trials units, and biobanks','AI workforce development plan builds data science, clinical informatics, and AI literacy capability across clinical, technical, and leadership staff','Horizon scanning for AI regulation, standards, and technology developments informs strategic planning and governance framework evolution'], definition: ['AI governance framework defines oversight structures, accountability, decision-making authority, and escalation paths for AI deployment and risk management','AI ethics standards define requirements for fairness assessment, bias testing, explainability, and patient communication across all AI use cases','Research governance procedures define ethical approval, regulatory compliance, patient consent, and data management requirements for all research activities','AI procurement standards define evaluation criteria, clinical validation requirements, contractual obligations, and ongoing performance monitoring for AI vendors'], management: ['AI model performance is monitored continuously including accuracy, fairness, drift, and clinical outcome impact with escalation processes for performance degradation','Research governance compliance is monitored including ethical approval currency, data management standards, and regulatory submission timeliness','AI incident reporting tracks safety signals, unexpected outputs, and near-misses from deployed AI systems with structured review and learning processes','Benefits realisation from AI investment is measured and reported to governance bodies with evidence of clinical, operational, and financial value'], optimisation: ['Advanced MLOps capabilities enable continuous model improvement through automated retraining, A/B testing, and federated learning approaches','Research findings are systematically translated into clinical practice improvement through defined pathways from research output to implementation','Cross-organisational AI learning networks enable sharing of model performance data, evaluation methodology, and governance frameworks accelerating safe AI adoption'] } },
+    ]
+  },
+  {
+    id: 'd8', num: '8', label: 'Digital governance, workforce and sustainability',
+    orgTypes: ['all'],
+    processes: [
+      { num: '8.1', label: 'Digital strategy and governance', scope: 'Digital board, policy, compliance, ROI', scopeNote: 'Applies to all organisations and ICS bodies.', practices: { delivery: ['Digital Strategy is approved and published with clear vision, objectives, and alignment to NHS Ten Year Plan and ICS strategic priorities','Digital Board provides strategic oversight with executive and clinical leadership with digital governance committee structure operating with defined authority','Digital portfolio management coordinates all digital programmes and projects with programme and project governance operating with stage gates and quality reviews','Digital investment prioritisation process allocates resources according to strategic value with benefits realisation tracking ensuring delivery of intended outcomes','Clinical digital leadership ensures clinician engagement in all major decisions with provider collaborative digital coordination aligning transformation across organisations','Digital risk register is maintained and reviewed regularly with stakeholder engagement mechanisms ensuring broad input to digital direction'], planning: ['Digital strategy development process includes environmental scanning, needs assessment, and stakeholder engagement ensuring broad clinical and operational input','Multi-year digital roadmap sequences initiatives aligned to strategic themes with resource commitments defined and secured for planned investments','Alignment to national digital transformation programmes (NHSE digital programmes, frontline digitisation, tech fund) is planned and evidenced','Investment planning incorporates ICS capital and revenue planning cycles with Core20PLUS5 and health inequalities considerations embedded in prioritisation','Digital financial management framework plans multi-year budgets, total cost of ownership, and benefits modelling for all major investments','Regulatory horizon scanning identifies emerging policy and compliance obligations with implementation planning and governance oversight'], definition: ['Digital governance policies define decision-making authority, escalation paths, programme management standards, and accountability frameworks','Policy and regulatory compliance framework covers DSPT, clinical safety standards (DCB0129/0160), information governance, accessibility, and AI regulation','Digital financial management standards define budget allocation, expenditure monitoring, ROI calculation, and benefits realisation reporting','Benefits management standards define how intended outcomes are specified, tracked, and reported for all digital investment'], management: ['Digital programme delivery performance is monitored against milestones, budget, and benefits with board-level reporting and escalation processes','Policy compliance status is monitored across all digital obligations with annual DSPT completion and interim monitoring of key requirements','Digital investment ROI is tracked against business case forecasts with portfolio-level value reporting to governance bodies','Stakeholder satisfaction with digital programmes is measured including clinical staff, patients, and operational leaders with feedback informing governance improvement'], optimisation: ['Digital governance maturity is assessed periodically against recognised frameworks with improvement plans developed and board-level accountability for progress','Benefits realisation learning is systematically captured and applied to improve investment decision-making and programme delivery across the portfolio','Cross-organisational governance collaboration with ICS partners shares learning, aligns standards, and drives system-wide digital capability improvement'] } },
+      { num: '8.2', label: 'Workforce and change management', scope: 'Digital literacy, adoption, wellbeing', scopeNote: 'Applies to all organisations.', practices: { delivery: ['Digital literacy assessment tools are deployed to establish baseline capabilities with role-based digital training programmes operational for all staff groups','Essential digital skills training is mandatory for all new starters with clinical system training provided before go-live and ongoing as systems change','Super-user and digital champion networks provide peer support and cascade learning with just-in-time training resources available at the point of need','Change impact assessments identify affected stakeholders with stakeholder engagement plans ensuring appropriate involvement throughout change lifecycle','Go-live support provides intensive assistance during critical transition periods with adoption monitoring tracking utilisation and identifying barriers to effective use','Digital wellbeing assessments monitor technology-related stress and satisfaction with alert fatigue monitoring and mitigation reducing clinical interruptions'], planning: ['Digital literacy strategy articulates vision for workforce digital capability with skills needs assessment identifying gaps across professional groups','Digital competency frameworks define expected capabilities by role and seniority with integration into appraisal and professional development processes','Change management strategy articulates approach for the digital transformation portfolio with resource allocation and capability development planning','Workforce planning addresses digital skills recruitment, retention, and development with Chief Clinical Information Officer and digital clinical leadership roles established','Training capacity planning ensures adequate training resources, facilities, and dedicated training staff to support major system implementations','Wellbeing integration ensures digital health and wellbeing considerations are embedded in workforce strategy and occupational health programmes'], definition: ['Digital competency standards define minimum digital skills by role category with assessment methodology and remediation pathways','Change management methodology defines impact assessment, stakeholder engagement, communication, readiness assessment, and sustainability standards','Training quality standards define instructional design requirements, delivery methods, assessment, and effectiveness evaluation for digital training','Digital wellbeing standards define acceptable workload boundaries, monitoring requirements, and support obligations for staff experiencing digital-related stress'], management: ['Training completion rates, competency assessment results, and digital skills gaps are monitored across all staff groups and reported to workforce governance','Change adoption metrics track system utilisation, workflow compliance, and benefits realisation for all major digital change programmes','Staff satisfaction with digital systems and change programmes is measured with specific focus on alert fatigue, administrative burden, and workflow efficiency','Digital wellbeing indicators are monitored including after-hours digital work, alert response burden, and technology-related stress with intervention where thresholds are exceeded'], optimisation: ['AI-personalised learning pathways adapt training content and pace to individual learner needs and role-specific digital skill requirements','Adoption analytics identify specific workflow barriers and user experience issues enabling targeted improvement of digital systems and training','Cross-organisational workforce collaboration shares digital talent, training resources, and change management expertise across ICS partners reducing duplication'] } },
+      { num: '8.3', label: 'Sustainability and innovation culture', scope: 'Net zero, research readiness, learning culture', scopeNote: 'Applies to all organisations. Net zero commitments are mandatory for NHS organisations.', practices: { delivery: ['Carbon footprint measurement quantifies emissions from digital infrastructure, devices, and services with sustainable procurement policies prioritising environmentally responsible technology','Energy-efficient data centres and cloud services reduce operational carbon with device lifecycle management extending hardware life and ensuring responsible disposal','Virtual care delivery reduces patient and staff travel-related emissions with digital enablement reducing paper consumption and administrative waste','Innovation evaluation framework assesses new technologies and care models with patient and public involvement mechanisms engaging patients in research design and governance','Research-ready datasets enable cohort identification and feasibility assessment with Health Research Authority approval processes operating efficiently','Staff engagement promotes sustainable digital practices with environmental sustainability reporting demonstrating progress toward net-zero commitments'], planning: ['Digital sustainability strategy articulates vision and targets for carbon reduction aligned to organisational and NHS net-zero commitments (2040/2045)','Carbon footprint baseline establishes starting point for emissions measurement with reduction targets and investment roadmap for sustainable digital operations','Innovation and research strategy articulates vision with research infrastructure investment planning and academic partnership development','Innovation adoption pathway defines how new technologies and care models are evaluated, piloted, scaled, and embedded into clinical practice','Sustainable procurement standards define environmental criteria for technology investment decisions with supplier sustainability requirements','Green IT practices roadmap sequences energy efficiency improvements across data centres, devices, and operational practices'], definition: ['Environmental sustainability standards define carbon accounting methodology, reporting requirements, and accountability for digital environmental impact','Innovation governance standards define evaluation criteria, clinical validation requirements, and adoption decision-making processes for new technologies','Research partnership governance defines benefit sharing, intellectual property, patient data protection, and commercial engagement standards','Carbon reduction targets and measurement standards align to NHS Green Plan requirements and organisational sustainability reporting obligations'], management: ['Carbon footprint from digital operations is monitored quarterly against reduction targets with board-level reporting and escalation where progress is insufficient','Innovation pipeline health is monitored including evaluation volume, adoption rates, and time-from-evaluation-to-implementation metrics','Research productivity including study recruitment, publication output, and translation to practice is monitored and reported to research governance','Staff engagement with sustainability initiatives is measured with participation rates, suggestion volume, and behaviour change indicators tracked'], optimisation: ['AI optimisation of digital infrastructure reduces energy consumption through intelligent resource allocation, workload scheduling, and predictive capacity management','Cross-organisational sustainability collaboration identifies shared infrastructure opportunities reducing duplication and environmental impact across ICS partners','Innovation learning networks share evaluation findings, adoption barriers, and implementation lessons across organisations accelerating system-wide improvement'] } },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let ratings = {}; // key: "processNum.dim.practiceIdx" -> 0-3
+let currentView = 'overview'; // 'overview' | 'process'
+let currentProcessNum = null;
+let orgFilter = 'all';
+
+function ratingKey(pNum, dim, idx) { return `${pNum}.${dim}.${idx}`; }
+function getRating(pNum, dim, idx) { return ratings[ratingKey(pNum, dim, idx)] ?? null; }
+function setRating(pNum, dim, idx, val) { ratings[ratingKey(pNum, dim, idx)] = val; }
+
+function processScore(proc) {
+  let total = 0, count = 0;
+  DIMENSIONS.forEach(d => {
+    (proc.practices[d.id] || []).forEach((_, i) => {
+      const r = getRating(proc.num, d.id, i);
+      if (r !== null) { total += r; count++; }
+    });
+  });
+  return count === 0 ? null : { avg: total / count, count, max: count * 3 };
+}
+
+function domainScore(domain) {
+  let total = 0, count = 0;
+  domain.processes.forEach(p => {
+    const s = processScore(p);
+    if (s) { total += s.avg; count++; }
+  });
+  return count === 0 ? null : total / count;
+}
+
+function totalPractices() {
+  return DOMAINS.reduce((t, d) => t + d.processes.reduce((s, p) =>
+    s + DIMENSIONS.reduce((x, dim) => x + (p.practices[dim.id] || []).length, 0), 0), 0);
+}
+
+function ratedPractices() { return Object.keys(ratings).length; }
+
+function overallProgress() { return ratedPractices() / totalPractices(); }
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════
+
+function buildNav() {
+  const tree = document.getElementById('navTree');
+  tree.innerHTML = '';
+  DOMAINS.forEach(domain => {
+    const dEl = document.createElement('div');
+    dEl.className = `nav-domain d${domain.num} ${currentView === 'overview' && currentProcessNum === null ? '' : ''}`; 
+    dEl.innerHTML = `
+      <span class="nav-domain-num">${domain.num}</span>
+      <span class="nav-domain-name">${domain.label}</span>
+      <span class="nav-domain-pip"></span>
+    `;
+    dEl.onclick = () => showOverview();
+    tree.appendChild(dEl);
+
+    domain.processes.forEach(proc => {
+      const score = processScore(proc);
+      const pEl = document.createElement('div');
+      pEl.className = `nav-process${currentProcessNum === proc.num ? ' active' : ''}`;
+      const pill = score ? `<span class="nav-score-pill scored">${(score.avg/3*100).toFixed(0)}%</span>` : '';
+      pEl.innerHTML = `
+        <span class="nav-process-num">${proc.num}</span>
+        <span class="nav-process-name">${proc.label}</span>
+        ${pill}
+      `;
+      pEl.onclick = (e) => { e.stopPropagation(); showProcess(proc.num); };
+      tree.appendChild(pEl);
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = Math.round(overallProgress() * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function showOverview() {
+  currentView = 'overview';
+  currentProcessNum = null;
+  buildNav();
+  renderOverview();
+}
+
+function renderOverview() {
+  const main = document.getElementById('mainContent');
+  const total = totalPractices();
+  const rated = ratedPractices();
+  const domainScores = DOMAINS.map(d => ({ label: `D${d.num}`, score: domainScore(d) }));
+  const hasAny = rated > 0;
+
+  main.innerHTML = `
+    <div class="overview-grid">
+      <div class="stat-card">
+        <div class="stat-card-value">${DOMAINS.length}</div>
+        <div class="stat-card-label">Domains</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${DOMAINS.reduce((t,d) => t+d.processes.length, 0)}</div>
+        <div class="stat-card-label">Process areas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${total}</div>
+        <div class="stat-card-label">Total practices</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${rated}</div>
+        <div class="stat-card-label">Practices rated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${Math.round(overallProgress()*100)}%</div>
+        <div class="stat-card-label">Assessment complete</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-value">${hasAny ? (DOMAINS.reduce((s,d) => { const sc=domainScore(d); return sc ? s+sc : s; },0) / Math.max(1,DOMAINS.filter(d=>domainScore(d)!==null).length) / 3 * 100).toFixed(0)+'%' : '—'}</div>
+        <div class="stat-card-label">Mean capability score</div>
+      </div>
+    </div>
+
+    ${hasAny ? `
+    <div class="radar-card">
+      <h3>Domain capability profile</h3>
+      <div class="radar-wrap">
+        <canvas id="radarChart" height="340"></canvas>
+      </div>
+    </div>` : `
+    <div class="radar-card" style="text-align:center;padding:2.5rem;color:var(--gray-500)">
+      <div style="font-family:var(--font-head);font-size:1.1rem;color:var(--gray-700);margin-bottom:0.5rem">Capability profile will appear here</div>
+      <div style="font-size:0.85rem">Rate practices in any process area to begin building your capability profile</div>
+    </div>`}
+
+    <div class="domain-grid">
+      ${DOMAINS.map(domain => {
+        const sc = domainScore(domain);
+        const procsDone = domain.processes.filter(p => processScore(p) !== null).length;
+        const pct = sc !== null ? Math.round(sc/3*100) : 0;
+        const color = domainColorHex(domain.id);
+        return `
+        <div class="domain-card d${domain.num}" onclick="showProcess('${domain.processes[0].num}')">
+          <div class="domain-card-header">
+            <span class="domain-card-num">${domain.num}</span>
+            <span class="domain-card-title">${domain.label}</span>
+          </div>
+          <div class="domain-card-processes">
+            ${domain.processes.map(p => `
+              <div class="domain-card-process" onclick="event.stopPropagation();showProcess('${p.num}')">${p.num} ${p.label}</div>
+            `).join('')}
+          </div>
+          <div class="domain-progress">
+            <div class="domain-progress-bar">
+              <div class="domain-progress-fill" style="width:${pct}%;background:${color}"></div>
+            </div>
+            <span class="domain-progress-pct">${sc !== null ? pct+'%' : `${procsDone}/${domain.processes.length} started`}</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  if (hasAny) {
+    setTimeout(() => {
+      const ctx = document.getElementById('radarChart');
+      if (!ctx) return;
+      const labels = DOMAINS.map(d => `D${d.num}: ${d.label.split(' ').slice(0,3).join(' ')}`);
+      const data = DOMAINS.map(d => { const s = domainScore(d); return s !== null ? Math.round(s/3*100) : 0; });
+      new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Capability score (%)',
+            data,
+            backgroundColor: 'rgba(0,48,135,0.12)',
+            borderColor: '#003087',
+            borderWidth: 2,
+            pointBackgroundColor: '#003087',
+            pointRadius: 4,
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { r: { min:0, max:100, ticks: { stepSize:25, font:{size:10} }, pointLabels: { font:{size:10}, color:'#374151' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }, 50);
+  }
+}
+
+function domainColorHex(id) {
+  const map = { d1:'#0d7a6e', d2:'#c0422a', d3:'#4a3594', d4:'#883060', d5:'#b07a14', d6:'#185fa5', d7:'#3b5068', d8:'#2e6b3e' };
+  return map[id] || '#003087';
+}
+
+function showProcess(procNum) {
+  currentView = 'process';
+  currentProcessNum = procNum;
+  buildNav();
+  renderProcess(procNum);
+}
+
+function findProcess(num) {
+  for (const d of DOMAINS) {
+    for (const p of d.processes) { if (p.num === num) return { domain: d, proc: p }; }
+  }
+  return null;
+}
+
+function renderProcess(procNum) {
+  const found = findProcess(procNum);
+  if (!found) return;
+  const { domain, proc } = found;
+  const main = document.getElementById('mainContent');
+
+  main.innerHTML = `
+    <div class="process-header d${domain.num}">
+      <div class="process-breadcrumb">
+        <span onclick="showOverview()">Overview</span> › Domain ${domain.num} › ${proc.num}
+      </div>
+      <div class="process-title">${proc.num} ${proc.label}</div>
+      <div class="process-meta">
+        <span>Domain ${domain.num}: ${domain.label}</span>
+        <span>·</span>
+        <span>${proc.scope}</span>
+      </div>
+      ${proc.scopeNote ? `<div class="process-scope-note">${proc.scopeNote}</div>` : ''}
+    </div>
+
+    ${DIMENSIONS.map(dim => {
+      const practices = proc.practices[dim.id] || [];
+      if (!practices.length) return '';
+      const dimRatings = practices.map((_, i) => getRating(proc.num, dim.id, i));
+      const rated = dimRatings.filter(r => r !== null);
+      const dimAvg = rated.length > 0 ? (rated.reduce((a,b)=>a+b,0)/rated.length/3*100).toFixed(0)+'%' : `0/${practices.length} rated`;
+      return `
+      <div class="dimension-block">
+        <div class="dimension-header">
+          <span class="dimension-badge dim-${dim.id}">${dim.label}</span>
+          <span style="font-size:0.78rem;color:var(--gray-500)">${practices.length} practices</span>
+          <span class="dimension-score">${dimAvg}</span>
+        </div>
+        ${practices.map((text, i) => {
+          const r = getRating(proc.num, dim.id, i);
+          return `
+          <div class="practice-row">
+            <div class="practice-num">${proc.num}.${dim.id.substring(0,2).toUpperCase()}${i+1}</div>
+            <div class="practice-text">${text}</div>
+            <div class="practice-rating">
+              ${RATINGS.map((rat, ri) => `
+                <button class="rating-btn${r===ri?' active-'+ri:''}"
+                  onclick="rate('${proc.num}','${dim.id}',${i},${ri})"
+                  title="${rat.title}">
+                  ${rat.short}
+                  <span class="rating-tooltip">${rat.title}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('')}
+
+    <div class="guidance-panel" id="guidancePanel">
+      <div class="guidance-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        AI improvement guidance
+      </div>
+      <div class="guidance-text" id="guidanceText"></div>
+    </div>
+
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button onclick="getGuidance('${proc.num}')" style="background:var(--navy);color:white;border:none;padding:0.55rem 1.1rem;border-radius:var(--radius);font-family:var(--font-body);font-size:0.82rem;cursor:pointer">
+        Get AI improvement guidance
+      </button>
+      <button onclick="clearProcess('${proc.num}')" style="background:var(--white);color:var(--gray-700);border:1px solid var(--gray-300);padding:0.55rem 1.1rem;border-radius:var(--radius);font-family:var(--font-body);font-size:0.82rem;cursor:pointer">
+        Clear ratings
+      </button>
+    </div>
+  `;
+}
+
+function rate(procNum, dim, idx, val) {
+  const existing = getRating(procNum, dim, idx);
+  if (existing === val) {
+    delete ratings[ratingKey(procNum, dim, idx)];
+  } else {
+    setRating(procNum, dim, idx, val);
+  }
+  renderProcess(procNum);
+  updateProgress();
+}
+
+function clearProcess(procNum) {
+  const found = findProcess(procNum);
+  if (!found) return;
+  const { proc } = found;
+  DIMENSIONS.forEach(d => {
+    (proc.practices[d.id]||[]).forEach((_,i) => { delete ratings[ratingKey(proc.num, d.id, i)]; });
+  });
+  renderProcess(procNum);
+  updateProgress();
+}
+
+async function getGuidance(procNum) {
+  const found = findProcess(procNum);
+  if (!found) return;
+  const { proc } = found;
+
+  const panel = document.getElementById('guidancePanel');
+  const text = document.getElementById('guidanceText');
+  panel.classList.add('visible');
+  text.innerHTML = `<div class="guidance-loading"><div class="dot-pulse"><span></span><span></span><span></span></div>&nbsp;Analysing assessment…</div>`;
+
+  // Build low-scoring practices summary
+  const lowPractices = [];
+  DIMENSIONS.forEach(dim => {
+    (proc.practices[dim.id]||[]).forEach((practice, i) => {
+      const r = getRating(proc.num, dim.id, i);
+      if (r !== null && r <= 1) lowPractices.push({ dim: dim.label, practice, rating: RATINGS[r].title });
+    });
+  });
+
+  const ratedCount = Object.keys(ratings).filter(k => k.startsWith(proc.num+'.')).length;
+
+  const prompt = ratedCount === 0
+    ? `You are an NHS digital health expert advising on the Digital Health Capability Maturity Model (DHCM). The user is looking at process area ${proc.num}: "${proc.label}" (scope: ${proc.scope}). No practices have been rated yet. Provide 3–4 concise, practical suggestions for how an NHS organisation would typically begin developing capability in this process area, referencing relevant NHS programmes or standards where appropriate. Keep response to 150 words max.`
+    : `You are an NHS digital health expert advising on the DHCM. Process area ${proc.num}: "${proc.label}". ${lowPractices.length > 0 ? `The following practices scored Not Adequate or Partially Adequate:\n${lowPractices.slice(0,5).map(p=>`- [${p.dim}] ${p.practice} (${p.rating})`).join('\n')}\n\nProvide 3–4 specific, actionable improvement recommendations for an NHS organisation addressing these gaps. Reference relevant NHS programmes, NHSE guidance, or standards where appropriate.` : `All rated practices score well. Suggest 2–3 next steps to move from Largely Adequate to Fully Adequate and into Optimisation maturity, including AI or innovation opportunities.`} Keep response to 180 words max, in plain prose without bullet points.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const content = data.content?.[0]?.text || 'Unable to generate guidance at this time.';
+    text.innerHTML = content;
+  } catch (e) {
+    text.innerHTML = 'Guidance unavailable — please check your connection and try again.';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════
+
+function openExport() {
+  const modal = document.getElementById('exportModal');
+  const meta = document.getElementById('exportMeta');
+  const content = document.getElementById('exportContent');
+
+  const date = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  meta.textContent = `Generated ${date} · ${ratedPractices()} of ${totalPractices()} practices rated`;
+
+  let html = '';
+  DOMAINS.forEach(domain => {
+    const sc = domainScore(domain);
+    html += `<h3 style="font-family:var(--font-head);font-size:1rem;color:var(--navy);margin:1.25rem 0 0.5rem">${domain.num}. ${domain.label}</h3>`;
+    html += `<table class="export-table"><thead><tr><th>Process area</th><th>Del</th><th>Plan</th><th>Def</th><th>Mgmt</th><th>Opt</th><th>Overall</th></tr></thead><tbody>`;
+    domain.processes.forEach(proc => {
+      const dimScores = DIMENSIONS.map(dim => {
+        const ps = (proc.practices[dim.id]||[]).map((_,i) => getRating(proc.num, dim.id, i)).filter(r=>r!==null);
+        return ps.length ? (ps.reduce((a,b)=>a+b,0)/ps.length/3*100).toFixed(0)+'%' : '—';
+      });
+      const overall = processScore(proc);
+      html += `<tr><td>${proc.num} ${proc.label}</td>${dimScores.map(s=>`<td>${s}</td>`).join('')}<td><strong>${overall ? (overall.avg/3*100).toFixed(0)+'%' : '—'}</strong></td></tr>`;
+    });
+    html += `</tbody></table>`;
+  });
+
+  content.innerHTML = html;
+  modal.classList.add('open');
+}
+
+function closeExport() { document.getElementById('exportModal').classList.remove('open'); }
+
+function printReport() { window.print(); }
+
+function applyOrgFilter() {
+  orgFilter = document.getElementById('orgFilter').value;
+}
+
+function resetAll() {
+  if (!confirm('Reset all ratings? This cannot be undone.')) return;
+  ratings = {};
+  showOverview();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+buildNav();
+renderOverview();
+</script>
+</body>
+</html>
